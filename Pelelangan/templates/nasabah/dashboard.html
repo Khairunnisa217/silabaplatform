@@ -1,0 +1,487 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SILABA.com</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/nasabah.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">
+        <a href="/loginadmin/" class="btn-bni-logo">
+            <img src="/static/images/logo-bni.png" alt="BNI Logo" class="logo-img">
+            <div class="logo-text">
+                <strong>BNI Lelang Agunan</strong>
+                <small>Platform Lelang</small>
+                <div id="dashboard-nasabah-assets"></div>
+            </div>
+        </a>
+    </div>
+    <div class="nav-menu">
+        <a href="#" class="nav-link active" data-page="catalog">
+            <i class="fas fa-building"></i>
+            <span>Catalog Asset</span>
+        </a>
+        <a href="#" class="nav-link" data-page="terms">
+            <i class="fas fa-file-contract"></i>
+            <span>Terms & Procedure</span>
+        </a>
+        <a href="#" class="nav-link" data-page="contact">
+            <i class="fas fa-headset"></i>
+            <span>Contact Support</span>
+        </a>
+    </div>
+</nav>
+
+<div id="notification-area" class="notification-area" style="display: none;">
+    <div class="notification-content">
+        <i class="fas fa-gift"></i>
+        <span id="notification-message"></span>
+        <button onclick="closeNotification()" class="notification-close">&times;</button>
+    </div>
+</div>
+
+<main class="main-content">
+    <div id="page-catalog" class="page-content active">
+        <div class="hero">
+            <h1><i class="fas fa-building"></i> Catalog Asset</h1>
+            <p>Daftar lengkap aset properti yang tersedia untuk lelang</p>
+        </div>
+        
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-spinner" style="display: none; text-align: center; padding: 3rem;">
+            <div class="spinner" style="width: 50px; height: 50px; border: 4px solid #e2e8f0; border-top-color: #f37021; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem;"></div>
+            <p>Memuat data properti...</p>
+        </div>
+        
+        <!-- Error State -->
+        <div id="errorState" class="error-message" style="display: none; text-align: center; padding: 3rem; background: white; border-radius: 12px;">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #ef4444; margin-bottom: 1rem;"></i>
+            <h3>Gagal Memuat Data</h3>
+            <p id="errorMessage"></p>
+            <button onclick="loadAssets()" class="btn-mini" style="margin-top: 1rem;">
+                <i class="fas fa-sync-alt"></i> Coba Lagi
+            </button>
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-message" style="display: none; text-align: center; padding: 3rem; background: white; border-radius: 12px;">
+            <i class="fas fa-building" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem;"></i>
+            <h3>Belum Ada Properti</h3>
+            <p>Saat ini belum ada properti yang ditampilkan untuk lelang.</p>
+            <small>Silahkan cek kembali nanti.</small>
+        </div>
+        
+        <!-- Asset Rekomendasi dari Admin -->
+        <div id="admin-selected-asset" class="admin-asset-container" style="display: none;">
+            <div class="admin-asset-header">
+                <i class="fas fa-star"></i>
+                <h3>Rekomendasi Properti untuk Anda</h3>
+            </div>
+            <div id="selected-asset-card" class="selected-asset-card"></div>
+        </div>
+        
+        <div class="content-card">
+            <div class="rumah-section">
+                <div class="section-header">
+                    <div class="section-title-wrapper">
+                        <i class="fas fa-home section-icon"></i>
+                        <h2 class="section-title">Perumahan</h2>
+                    </div>
+                    <div class="section-badge">
+                        <i class="fas fa-building"></i> <span id="total-properti">0</span> properti tersedia
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="asset-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Properti</th>
+                                <th>Lokasi</th>
+                                <th>Luas Tanah</th>
+                                <th>Luas Bangunan</th>
+                                <th>Harga Limit</th>
+                                <th>Jaminan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rumahTableBody">
+                            <tr><td colspan="7" style="text-align:center;">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-terms" class="page-content">
+        <div class="hero">
+            <h1><i class="fas fa-file-contract"></i> Terms & Procedure</h1>
+            <p>Syarat dan ketentuan mengikuti lelang rumah BNI</p>
+        </div>
+        <div class="content-card terms-wrapper">
+            <div class="terms-section">
+                <div class="terms-header">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Persyaratan Peserta Lelang</h3>
+                </div>
+                <ul class="terms-list">
+                    <li><i class="fas fa-id-card"></i> Warga Negara Indonesia (WNI) dengan KTP aktif</li>
+                    <li><i class="fas fa-file-invoice"></i> Memiliki NPWP (opsional untuk nilai dibawah Rp 100 juta)</li>
+                    <li><i class="fas fa-money-bill-wave"></i> Menyediakan uang jaminan lelang (10% dari nilai limit)</li>
+                    <li><i class="fas fa-chart-line"></i> Tidak tercatat sebagai kreditur macet di BI Checking / SLIK OJK</li>
+                    <li><i class="fas fa-envelope"></i> Alamat email dan nomor telepon aktif</li>
+                </ul>
+            </div>
+            <div class="terms-section">
+                <div class="terms-header">
+                    <i class="fas fa-list-ol"></i>
+                    <h3>Prosedur Lelang</h3>
+                </div>
+                <ul class="terms-list numbered">
+                    <li><span class="step-number">1</span> Registrasi online melalui dashboard nasabah</li>
+                    <li><span class="step-number">2</span> Pilih aset yang diminati dan ajukan minat</li>
+                    <li><span class="step-number">3</span> Setor jaminan ke rekening BNI Lelang</li>
+                    <li><span class="step-number">4</span> Ikuti proses bidding online (jika ada peserta lain)</li>
+                    <li><span class="step-number">5</span> Pemenang lelang melunasi sisa pembayaran maksimal 10 hari kerja</li>
+                    <li><span class="step-number">6</span> Proses serah terima aset dan balik nama</li>
+                </ul>
+            </div>
+            <div class="terms-note">
+                <i class="fas fa-info-circle"></i>
+                <p>Untuk informasi lebih lanjut, silahkan hubungi Contact Support kami.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-contact" class="page-content">
+        <div class="hero">
+            <h1><i class="fas fa-headset"></i> Contact Support</h1>
+            <p>Hubungi tim kami untuk bantuan dan konsultasi</p>
+        </div>
+        <div class="content-card contact-wrapper">
+            <div class="contact-info">
+                <h3>Hubungi Kami</h3>
+                <div class="contact-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <h4>Call Center</h4>
+                        <p>1500-246 (BNI Call)</p>
+                        <small>Senin - Jumat, 08:00 - 17:00 WIB</small>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <h4>Email Resmi</h4>
+                        <p>lelang@bni.co.id</p>
+                        <small>support.lelang@bni.co.id</small>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <i class="fab fa-whatsapp"></i>
+                    <div>
+                        <h4>WhatsApp</h4>
+                        <p>+62 811-1234-567</p>
+                        <small>Chat only (08:00 - 20:00)</small>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <i class="fab fa-instagram"></i>
+                    <div>
+                        <h4>Instagram</h4>
+                        <p>@bnilelang_official</p>
+                        <small>Follow untuk info terbaru</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="detailModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle"></h2>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="btn-catalog" onclick="closeModal()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+
+<script>
+    let allProperties = [];
+    let assetFromAdmin = null;
+    let selectedAssetId = null;
+
+    function formatRupiah(angka) {
+        if (!angka && angka !== 0) return 'Rp 0';
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(angka);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function getCsrfToken() {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, 10) === ('csrftoken' + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(10));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function showNotification(message, type = 'info') {
+        const notificationArea = document.getElementById('notification-area');
+        const notificationMsg = document.getElementById('notification-message');
+        
+        if (notificationArea && notificationMsg) {
+            notificationMsg.innerText = message;
+            notificationArea.style.display = 'block';
+            notificationArea.style.background = type === 'success' ? '#10b981' : (type === 'error' ? '#ef4444' : '#f37021');
+            
+            setTimeout(() => {
+                notificationArea.style.opacity = '0';
+                setTimeout(() => {
+                    notificationArea.style.display = 'none';
+                    notificationArea.style.opacity = '1';
+                }, 300);
+            }, 5000);
+        }
+    }
+
+    function closeNotification() {
+        const notificationArea = document.getElementById('notification-area');
+        if (notificationArea) notificationArea.style.display = 'none';
+    }
+
+    async function loadAssetsForCustomer() {
+        try {
+            const response = await fetch('/api/data-assets/?status=publish');
+            const assets = await response.json();
+            renderCustomerAssets(assets);
+        } catch (error) {
+            console.error('Error loading assets:', error);
+            showToast('Gagal memuat data asset', 'error');
+        }
+    }
+
+    async function loadAssets() {
+        const loadingState = document.getElementById('loadingState');
+        const errorState = document.getElementById('errorState');
+        const emptyState = document.getElementById('emptyState');
+        const tbody = document.getElementById('rumahTableBody');
+        
+        if (loadingState) loadingState.style.display = 'block';
+        if (errorState) errorState.style.display = 'none';
+        if (emptyState) emptyState.style.display = 'none';
+        
+        try {
+            const response = await fetch('/api/data-assets/');
+            const allAssets = await response.json();
+            
+            if (loadingState) loadingState.style.display = 'none';
+            
+            const publishedAssets = allAssets.filter(asset => asset.status === 'publish');
+            
+            if (publishedAssets && publishedAssets.length > 0) {
+                allProperties = publishedAssets.map(asset => ({
+                    id: asset.id,
+                    nama: asset.nama_properti,
+                    lokasi: asset.lokasi,
+                    luasTanah: asset.luas_tanah || '-',
+                    luasBangunan: asset.luas_bangunan || '-',
+                    harga: parseInt(asset.harga_limit) || 0,
+                    jaminan: asset.jaminan || 'SHM',
+                    pemilik: asset.nasabah_nama || asset.pemilik || 'BNI'
+                }));
+                
+                renderTabelProperti();
+                
+                if (allProperties.length > 0 && !assetFromAdmin) {
+                    const firstAsset = publishedAssets[0];
+                    assetFromAdmin = {
+                        id: firstAsset.id,
+                        nama_properti: firstAsset.nama_properti,
+                        lokasi: firstAsset.lokasi,
+                        luas_tanah: firstAsset.luas_tanah,
+                        luas_bangunan: firstAsset.luas_bangunan,
+                        harga_limit: parseInt(firstAsset.harga_limit) || 0,
+                        jaminan: firstAsset.jaminan,
+                        pemilik: firstAsset.nasabah_nama || firstAsset.pemilik
+                    };
+                    displaySelectedAsset(assetFromAdmin);
+                }
+            } else {
+                allProperties = [];
+                renderTabelProperti();
+                if (emptyState) emptyState.style.display = 'block';
+                if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data properti yang dilelang saat ini. Silahkan cek kembali nanti.</td></tr>';
+            }
+        } catch (error) {
+            console.error('Error loading assets:', error);
+            if (loadingState) loadingState.style.display = 'none';
+            if (errorState) {
+                errorState.style.display = 'block';
+                const errorMsg = document.getElementById('errorMessage');
+                if (errorMsg) errorMsg.innerText = error.message || 'Gagal memuat data dari server';
+            }
+        }
+    }
+
+    function renderTabelProperti() {
+        const tbody = document.getElementById('rumahTableBody');
+        if (!tbody) return;
+        
+        if (allProperties.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data properti</td></tr>';
+            document.getElementById('total-properti').innerText = '0';
+            return;
+        }
+        
+        let html = '';
+        allProperties.forEach((item, index) => {
+            const hargaFormatted = formatRupiah(item.harga);
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>
+                        <strong>${escapeHtml(item.nama)}</strong><br>
+                        <small><i class="fas fa-user"></i> ${escapeHtml(item.pemilik)}</small>
+                    </td>
+                    <td><i class="fas fa-map-marker-alt"></i> ${escapeHtml(item.lokasi)}</td>
+                    <td>${item.luasTanah}</td>
+                    <td>${item.luasBangunan}</td>
+                    <td class="harga">${hargaFormatted}</td>
+                    <td><span class="badge badge-shm">${item.jaminan}</span></td>
+                </tr>
+            `;
+        });
+        
+        tbody.innerHTML = html;
+        document.getElementById('total-properti').innerText = allProperties.length;
+    }
+
+    function displaySelectedAsset(asset) {
+        const container = document.getElementById('admin-selected-asset');
+        const cardContainer = document.getElementById('selected-asset-card');
+        
+        if (!container || !cardContainer) return;
+        
+        const hargaFormatted = formatRupiah(asset.harga_limit || 0);
+        
+        cardContainer.innerHTML = `
+            <div class="selected-asset-content">
+                <div class="selected-asset-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="selected-asset-details">
+                    <h4>🎯 ${escapeHtml(asset.nama_properti)}</h4>
+                    <div class="selected-asset-meta">
+                        <span><i class="fas fa-user"></i> Pemilik: ${escapeHtml(asset.pemilik)}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> Lokasi: ${escapeHtml(asset.lokasi)}</span>
+                    </div>
+                    <div class="selected-asset-specs">
+                        <span><i class="fas fa-vector-square"></i> Luas Tanah: ${asset.luas_tanah || '-'}</span>
+                        <span><i class="fas fa-building"></i> Luas Bangunan: ${asset.luas_bangunan || '-'}</span>
+                        <span><i class="fas fa-certificate"></i> Jaminan: ${asset.jaminan || '-'}</span>
+                    </div>
+                    <div class="selected-asset-price">
+                        <strong>Harga Limit:</strong> <span class="price-value">${hargaFormatted}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        container.style.display = 'block';
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('detailModal');
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300);
+    }
+
+    const navLinks = document.querySelectorAll('.nav-link');
+    const pages = document.querySelectorAll('.page-content');
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const pageId = this.getAttribute('data-page');
+            navLinks.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+            pages.forEach(page => page.classList.remove('active'));
+            const activePage = document.getElementById(`page-${pageId}`);
+            if (activePage) activePage.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+
+    function renderDashboardNasabah() {
+        const container = document.getElementById('dashboard-nasabah-assets');
+        if (!container) return;
+        const publishedAssets = dataAssets.filter(asset => asset.status === 'publish');
+        if (publishedAssets.length === 0) {
+            container.innerHTML = `<div style="padding:20px; text-align:center;">Belum ada asset publish</div>`;
+            return;
+        }
+        let html = '';
+        publishedAssets.forEach(asset => {
+            const hargaFormatted = 'Rp ' + new Intl.NumberFormat('id-ID').format(asset.harga_limit);
+            html += `<div class="asset-card"><h3>${asset.nama_properti}</h3><p>${asset.lokasi}</p><p>${hargaFormatted}</p></div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            showNotification('Pesan Anda telah terkirim. Tim support akan menghubungi Anda.', 'success');
+            this.reset();
+        });
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        loadAssets();
+    });
+    
+    window.closeModal = closeModal;
+    window.closeNotification = closeNotification;
+    window.loadAssets = loadAssets;
+</script>
+</body>
+</html>

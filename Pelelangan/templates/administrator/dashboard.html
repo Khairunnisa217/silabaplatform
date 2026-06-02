@@ -1,0 +1,2663 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SILABA.com</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/administrator.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <span class="logo-text">Bank</span>
+            </div>
+            <button class="toggle-btn" id="btn-toggle">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </div>
+        <ul class="menu-list">
+            <li class="menu-item active" data-target="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </li>
+            <li class="menu-item" data-target="data-assets">
+                <i class="fas fa-cubes"></i>
+                <span>Data Assets</span>
+            </li>
+            <li class="menu-item" data-target="missing-document">
+                <i class="fas fa-file-alt"></i>
+                <span>Missing Document</span>
+            </li>
+            <li class="menu-item" data-target="archive-mapping">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Archive Mapping</span>
+            </li>
+            <li class="menu-item" data-target="survey">
+                <i class="fas fa-clipboard-check"></i>
+                <span>Survey</span>
+            </li>
+            <li class="menu-item logout" id="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Keluar</span>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="content" id="content">
+        
+        <!-- Mobile menu button -->
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <!-- DASHBOARD -->
+        <div id="dashboard-content" class="page-content active">
+            <div class="page-header">
+                <div>
+                    <h1>Halo, <span id="nama-admin">Admin</span>!</h1>
+                    <p>Selamat datang kembali. Berikut ringkasan sistem perbankan hari ini.</p>
+                </div>
+                <div class="date-badge">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="current-date"></span>
+                </div>
+            </div>
+            
+            <!-- PIE CHART -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-pie"></i> Pengambilan Kredit Rumah Per Tahun</h3>
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;">
+                        <div><canvas id="kreditRumahPieChart" style="max-height: 250px; width: 100%;"></canvas></div>
+                        <div>
+                            <div style="display: flex; flex-direction: column; gap: 16px;">
+                                <div style="background: #f0fdf4; padding: 12px 16px; border-radius: 12px;">
+                                    <div style="font-size: 13px; color: #166534;">Total Pengambilan</div>
+                                    <div style="font-size: 28px; font-weight: bold; color: #15803d;" id="total-kredit-rumah">0</div>
+                                </div>
+                                <div style="background: #eff6ff; padding: 12px 16px; border-radius: 12px;">
+                                    <div style="font-size: 13px; color: #1e40af;">Rata-rata per tahun</div>
+                                    <div style="font-size: 20px; font-weight: bold; color: #1d4ed8;" id="rata-rata-kredit">0</div>
+                                </div>
+                                <div style="background: #fef3c7; padding: 12px 16px; border-radius: 12px;">
+                                    <div style="font-size: 13px; color: #92400e;">Tahun tertinggi</div>
+                                    <div style="font-size: 20px; font-weight: bold; color: #b45309;" id="tahun-tertinggi">-</div>
+                                </div>
+                                <div style="background: #aedfe1; padding: 12px 16px; border-radius: 12px;">
+                                    <div style="font-size: 13px; color: #0a4e6e;">Tren (2024 → 2025)</div>
+                                    <div style="font-size: 20px; font-weight: bold; color: #04494c;" id="tren-kredit">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="card chart-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Statistik Perlelangan</h3>
+                    <div class="card-actions">
+                        <button class="action-btn active" id="chart-month"><span>Bulan</span></button>
+                        <button class="action-btn" id="chart-year"><span>Tahun</span></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="statistikChart" style="max-height: 320px;"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabel Tugas Staff -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list-check"></i> Daftar Tugas Staff Hari Ini</h3>
+                    <button class="btn-primary" id="btn-input-task">
+                        <i class="fas fa-plus-circle"></i> Input Data
+                    </button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Jam</th><th>Nama</th><th>Jenis Tugas</th><th>Lokasi Berkas</th><th>Status</th><th>Petugas</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody id="tasks-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- DATA ASSETS -->
+        <div id="data-assets-content" class="page-content">
+            <div class="page-header">
+                <div><h1>Data All Assets</h1><p>Kelola seluruh data aset dan agunan nasabah</p></div>
+                <button class="btn-primary" id="btn-tambah-asset"><i class="fas fa-plus"></i> Tambah Asset</button>
+            </div>
+            <div class="stats-grid mini">
+                <div class="stat-card-sm"><i class="fas fa-chart-simple"></i><span id="total-assets">0</span><span>Total Asset</span></div>
+                <div class="stat-card-sm"><i class="fas fa-chart-line"></i><span id="total-nilai-asset">Rp 0</span><span>Total Nilai</span></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-boxes"></i> Daftar Asset</h3>
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" id="search-asset" placeholder="Cari asset..."></div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Properti / Nasabah</th>
+                                <th>Lokasi</th>
+                                <th>Luas Tanah</th>
+                                <th>Luas Bangunan</th>
+                                <th>Harga Limit</th>
+                                <th>Jaminan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assets-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- MISSING DOCUMENT -->
+        <div id="missing-document-content" class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1>Checklist Persyaratan Lelang 2026</h1>
+                    <p>Smart checklist kelengkapan dokumen & pembayaran tahunan</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header">
+                    <h3><i class="fas fa-calendar-alt"></i> Data Tahun 2026</h3>
+                    <div class="filter-group">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-nasabah-2026" placeholder="Cari nasabah...">
+                        </div>
+                        <button id="btn-filter-2026" class="btn-outline"><i class="fas fa-filter"></i> Tampilkan</button>
+                        <button id="btn-refresh-data" class="btn-outline" style="background: #e2e8f0;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="missing-document-container-2026" style="display: flex; flex-direction: column; gap: 32px;">
+                <div class="loading-spinner" style="text-align: center; padding: 50px;">
+                    <i class="fas fa-spinner fa-pulse fa-2x"></i> Memuat data...
+                </div>
+            </div>
+        </div>
+
+        <!-- ARCHIVE MAPPING -->
+        <div id="archive-mapping-content" class="page-content">
+            <div class="page-header">
+                <div><h1>Archive Mapping</h1><p>Pemetaan lokasi penyimpanan arsip fisik</p></div>
+                <div class="archive-header-actions">
+                    <button class="btn-export" id="btn-export-pdf"><i class="fas fa-download"></i> Export PDF</button>
+                    <button class="btn-input-archive" id="btn-input-archive"><i class="fas fa-plus-circle"></i> Input</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3><i class="fas fa-location-dot"></i> Peta Lokasi Arsip</h3></div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="archive-table">
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Dokumen</th>
+                                <th>ID Nasabah</th>
+                                <th>Nasabah</th>
+                                <th>Rak</th>
+                                <th>Box</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="archives-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SURVEY -->
+        <div id="survey-content" class="page-content">
+            <div class="page-header">
+                <div><h1>Foto Bukti Survey</h1><p>Dokumentasi foto hasil survey lapangan</p></div>
+                <button class="btn-primary" id="btn-tambah-survey"><i class="fas fa-upload"></i> Upload Foto</button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="filter-group">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-foto" placeholder="Cari nasabah atau petugas...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-grid mini">
+                <div class="stat-card-sm"><i class="fas fa-image"></i><span id="total-foto">0</span><span>Total Foto</span></div>
+                <div class="stat-card-sm"><i class="fas fa-calendar-check"></i><span id="survey-bulan-ini">0</span><span>Survey Bulan Ini</span></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3><i class="fas fa-camera"></i> Galeri Foto</h3><button class="btn-outline" id="refresh-gallery"><i class="fas fa-sync-alt"></i> Refresh</button></div>
+                <div class="gallery-container" id="gallery-container"><div class="empty-gallery"><i class="fas fa-camera-retro"></i><p>Belum ada foto survey</p></div></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL TAMBAH/EDIT TUGAS STAFF -->
+    <div id="modal-task" class="modal">
+        <div class="modal-card" style="max-width: 500px;">
+            <div class="modal-header"><h3 id="modal-task-title"><i class="fas fa-plus-circle"></i> Tambah Tugas Staff</h3><button class="modal-close">&times;</button></div>
+            <div class="modal-body">
+                <div class="input-group"><label><i class="fas fa-clock"></i> Jam</label><input type="time" id="task-jam" required></div>
+                <div class="input-group"><label><i class="fas fa-user"></i> Nama Staff</label><input type="text" id="task-nama" placeholder="Contoh: Mayang Sari" required></div>
+                <div class="input-group"><label><i class="fas fa-tasks"></i> Jenis Tugas</label><input type="text" id="task-jenis" placeholder="Contoh: Verifikasi Dokumen" required></div>
+                <div class="input-group"><label><i class="fas fa-folder-open"></i> Lokasi Berkas</label><input type="text" id="task-lokasi" placeholder="Contoh: Gd A - Rak 01 - Box 3" required></div>
+                <div class="input-group"><label><i class="fas fa-flag-checkered"></i> Status</label><select id="task-status"><option value="pending">Pending</option><option value="proses">Proses</option><option value="selesai">Selesai</option></select></div>
+                <div class="input-group"><label><i class="fas fa-user-tie"></i> Petugas</label><input type="text" id="task-petugas" placeholder="Contoh: Staff Marketing" required></div>
+            </div>
+            <div class="modal-footer"><button class="btn-cancel">Batal</button><button class="btn-confirm" id="btn-simpan-task"><i class="fas fa-save"></i> Simpan Tugas</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL ASSET (TAMBAH ASSET) - Tambahkan field tahun -->
+<div id="modal-asset" class="modal">
+    <div class="modal-card" style="max-width: 650px;">
+        <div class="modal-header">
+            <h3>Tambah Asset Baru</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Baris 1: No ID Asset + Jenis Asset -->
+            <div class="form-row">
+                <div class="input-group">
+                    <label>No / ID Asset</label>
+                    <input type="text" id="no-asset" placeholder="Contoh: AST-001">
+                </div>
+                <div class="input-group">
+                    <label>Jenis Asset</label>
+                    <select id="jenis-asset">
+                        <option value="rumah">Rumah Tinggal</option>
+                        <option value="tanah">Tanah Kosong</option>
+                        <option value="ruko">Ruko</option>
+                        <option value="apartemen">Apartemen</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Baris 2: Nama Nasabah / Pemilik -->
+            <div class="input-group">
+                <label>Nama Nasabah / Pemilik</label>
+                <input type="text" id="pemilik-asset" placeholder="Contoh: Ahmad Fauzi" required>
+                <small style="color: #6b7280; font-size: 11px;">*Nama ini akan digunakan di Missing Document</small>
+            </div>
+
+            <!-- Baris 3: Nama Properti -->
+            <div class="input-group">
+                <label>Nama Properti</label>
+                <input type="text" id="nama-properti" placeholder="Contoh: Rumah Minimalis Modern" required>
+            </div>
+
+            <!-- Baris 4: Lokasi -->
+            <div class="input-group">
+                <label>Lokasi</label>
+                <input type="text" id="lokasi-asset" placeholder="Contoh: Jl. Brawijaya No. 45, Jakarta Selatan" required>
+            </div>
+
+            <!-- Baris 5: Luas Tanah + Luas Bangunan -->
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Luas Tanah</label>
+                    <input type="text" id="luas-tanah" placeholder="Contoh: 150 m²">
+                </div>
+                <div class="input-group">
+                    <label>Luas Bangunan</label>
+                    <input type="text" id="luas-bangunan" placeholder="Contoh: 120 m²">
+                </div>
+            </div>
+
+            <!-- Baris 6: Harga Limit + Sertifikat Jaminan -->
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Harga Limit</label>
+                    <input type="number" id="harga-limit" placeholder="Contoh: 1850000000" required>
+                </div>
+                <div class="input-group">
+                    <label>Sertifikat Jaminan</label>
+                    <select id="sertifikat-asset">
+                        <option value="SHM">SHM (Sertifikat Hak Milik)</option>
+                        <option value="SHGB">SHGB (Sertifikat Hak Guna Bangunan)</option>
+                        <option value="HGB">HGB (Hak Guna Bangunan)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- BARIS 7: TAHUN PENGAMBILAN KREDIT (TAMBAHAN) -->
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Tahun Pengambilan Kredit</label>
+                    <select id="tahun-pengambilan" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <option value="2021">2021</option>
+                        <option value="2022">2022</option>
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                    </select>
+                    <small style="color: #6b7280; font-size: 11px;">*Tahun pengambilan kredit untuk statistik pie chart</small>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel">Batal</button>
+            <button class="btn-confirm" id="btn-simpan-asset">Simpan Asset</button>
+        </div>
+        <div class="info-note" style="padding: 0 24px 20px 24px; font-size: 12px; color: #10b981;">
+            <i class="fas fa-info-circle"></i> Asset akan otomatis masuk ke menu Missing Document dengan checklist dokumen standar
+        </div>
+    </div>
+</div>
+
+    <!-- Modal Update Dokumen -->
+    <div id="modal-update-dokumen" class="modal">
+        <div class="modal-card" style="max-width: 500px;">
+            <div class="modal-header"><h3><i class="fas fa-edit"></i> Update Status & Catatan Dokumen</h3><button class="modal-close">&times;</button></div>
+            <div class="modal-body">
+                <p><strong>Nasabah:</strong> <span id="dokumen-nama-nasabah"></span></p>
+                <p><strong>Dokumen:</strong> <span id="dokumen-jenis"></span></p>
+                <div class="input-group"><label>Status</label><select id="update-status-dokumen"><option value="lengkap">Lengkap ✓</option><option value="kurang">Kurang ✗</option><option value="verifikasi">Perlu Verifikasi ⚠</option></select></div>
+                <div class="input-group"><label><i class="fas fa-sticky-note"></i> Catatan</label><textarea id="catatan-dokumen" rows="4"></textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn-cancel">Batal</button><button class="btn-confirm" id="btn-confirm-update-dokumen">Simpan</button></div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Catatan -->
+    <div id="modal-catatan" class="modal">
+        <div class="modal-card" style="max-width: 450px;">
+            <div class="modal-header"><h3><i class="fas fa-sticky-note"></i> Detail Catatan</h3><button class="modal-close">&times;</button></div>
+            <div class="modal-body" id="catatan-content"></div>
+            <div class="modal-footer"><button class="btn-cancel">Tutup</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL ARCHIVE INPUT -->
+    <div id="modal-archive" class="modal">
+        <div class="modal-card" style="max-width: 550px;">
+            <div class="modal-header">
+                <h3 id="modal-archive-title"><i class="fas fa-plus-circle"></i> Tambah Arsip</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Kode Arsip <span style="color:red;">*</span></label>
+                    <input type="text" id="archive-kode" placeholder="Contoh: ARS-003" required>
+                </div>
+                <div class="input-group">
+                    <label>Nama Dokumen <span style="color:red;">*</span></label>
+                    <input type="text" id="archive-dokumen" placeholder="Contoh: Akta Jual Beli" required>
+                </div>
+                <div class="input-group">
+                    <label>ID Nasabah <span style="color:red;">*</span></label>
+                    <input type="text" id="archive-id-nasabah" placeholder="Contoh: NAS003" required>
+                </div>
+                <div class="input-group">
+                    <label>Nama Nasabah <span style="color:red;">*</span></label>
+                    <input type="text" id="archive-nama-nasabah" placeholder="Contoh: PT Maju Sejahtera" required>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Rak <span style="color:red;">*</span></label>
+                        <input type="text" id="archive-rak" placeholder="Contoh: RAK-B3" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Box <span style="color:red;">*</span></label>
+                        <input type="text" id="archive-box" placeholder="Contoh: BOX-07" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel">Batal</button>
+                <button class="btn-confirm" id="btn-simpan-archive"><i class="fas fa-save"></i> Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Upload Foto -->
+    <div id="modal-upload-foto" class="modal">
+        <div class="modal-card" style="max-width: 550px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-cloud-upload-alt"></i> Upload Bukti Survey</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Nama Nasabah</label>
+                    <input type="text" id="upload-nasabah" placeholder="Contoh: Budi Santoso" required>
+                </div>
+                <div class="input-group">
+                    <label>Lokasi Survey</label>
+                    <input type="text" id="upload-lokasi" placeholder="Contoh: Perumahan Griya" required>
+                </div>
+                <div class="input-group">
+                    <label>Tanggal Survey</label>
+                    <input type="date" id="upload-tanggal" required>
+                </div>
+                <div class="input-group">
+                    <label>Petugas</label>
+                    <input type="text" id="upload-petugas" placeholder="Nama petugas" required>
+                </div>
+                <div class="input-group">
+                    <label>Foto</label>
+                    <div class="upload-area" id="upload-area" style="border: 2px dashed #cbd5e1; border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; transition: 0.3s;">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #94a3b8; margin-bottom: 12px; display: block;"></i>
+                        <p style="color: #64748b; margin: 0;">Klik untuk upload foto</p>
+                        <input type="file" id="foto-file" accept="image/*" style="display: none;">
+                    </div>
+                    <div id="preview-foto" style="display: none; margin-top: 12px;">
+                        <img id="preview-img" style="max-width: 100%; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <button type="button" id="remove-preview" style="margin-top: 8px; background: #ef4444; color: white; border: none; padding: 4px 12px; border-radius: 20px; cursor: pointer; font-size: 12px;">Hapus</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel">Batal</button>
+                <button class="btn-confirm" id="btn-simpan-foto"><i class="fas fa-save"></i> Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Preview Foto -->
+    <div id="modal-preview" class="modal"><div class="modal-card"><div class="modal-header"><h3>Detail Foto</h3><button class="modal-close">&times;</button></div><div class="modal-body" id="preview-content"></div></div></div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"><i class="fas fa-check-circle"></i><span id="toast-message"></span></div>
+    
+    <script>
+        // ======================== DATA ========================
+        let fotoSurveyData = [];
+        let statistikChart = null;
+        let pieChart = null;
+        let dataAssets = [];
+        let editingTaskId = null;
+        let editingAssetId = null;
+        let currentPeriode = 'month';
+        
+        let lelangStats = {
+            month: { labels: ['Jan','Feb','Mar','Apr','Mei','Jun'], nilai_lelang: [2850,3420,4100,3780,4950,5620], jumlah_lelang: [28,34,41,37,49,56] },
+            year: { labels: ['2021','2022','2023','2024','2025'], nilai_lelang: [28500,34200,41800,49500,58700], jumlah_lelang: [285,342,418,495,587] }
+        };
+
+        const STANDARD_DOKUMEN_LIST = [
+            'Sertifikat (SHM/HGB)',
+            'IMB/PBG',
+            'KTP/KK Debitur',
+            'PBB',
+            'NPWP',
+            'SKK',
+            'Perjanjian Kredit (PK)',
+            'Laporan Appraisal'
+        ];
+
+        const dataKreditRumahPerTahun = { labels: ['2021', '2022', '2023', '2024', '2025'], values: [145, 178, 210, 256, 312] };
+
+        let monthlyData = {};
+        let catatanDokumen = {};
+
+        // ======================== PERFORMANCE OPTIMIZATION ========================
+        // Cache untuk menyimpan data sementara
+        const dataCache = {
+            assets: { data: null, lastFetch: 0, ttl: 30000 },
+            tasks: { data: null, lastFetch: 0, ttl: 30000 },
+            archives: { data: null, lastFetch: 0, ttl: 30000 },
+            surveys: { data: null, lastFetch: 0, ttl: 30000 },
+            missing: { data: null, lastFetch: 0, ttl: 30000 },
+            chart: { data: null, lastFetch: 0, ttl: 60000 },
+            pie: { data: null, lastFetch: 0, ttl: 60000 }
+        };
+
+        let pendingRequests = new Map();
+        let requestQueue = [];
+        let isProcessingQueue = false;
+
+        async function processQueue() {
+            if (isProcessingQueue || requestQueue.length === 0) return;
+            isProcessingQueue = true;
+            
+            while (requestQueue.length > 0) {
+                const { resolve, reject, requestFn, key } = requestQueue.shift();
+                try {
+                    const result = await requestFn();
+                    resolve(result);
+                } catch (error) {
+                    reject(error);
+                }
+                await new Promise(r => setTimeout(r, 50));
+            }
+            
+            isProcessingQueue = false;
+        }
+
+        function queueRequest(key, requestFn) {
+            return new Promise((resolve, reject) => {
+                requestQueue.push({ resolve, reject, requestFn, key });
+                processQueue();
+            });
+        }
+
+        async function getCachedData(cacheKey, fetchFn, forceRefresh = false) {
+            const cache = dataCache[cacheKey];
+            const now = Date.now();
+            
+            if (!forceRefresh && cache.data && (now - cache.lastFetch) < cache.ttl) {
+                console.log(`✅ Using cache for ${cacheKey}`);
+                return cache.data;
+            }
+            
+            if (pendingRequests.has(cacheKey)) {
+                console.log(`⏳ Waiting for pending request: ${cacheKey}`);
+                return pendingRequests.get(cacheKey);
+            }
+            
+            console.log(`🔄 Fetching fresh data: ${cacheKey}`);
+            const promise = queueRequest(cacheKey, async () => {
+                try {
+                    const data = await fetchFn();
+                    cache.data = data;
+                    cache.lastFetch = now;
+                    return data;
+                } finally {
+                    pendingRequests.delete(cacheKey);
+                }
+            });
+            
+            pendingRequests.set(cacheKey, promise);
+            return promise;
+        }
+
+        function invalidateCache(cacheKey) {
+            if (dataCache[cacheKey]) {
+                dataCache[cacheKey].data = null;
+                dataCache[cacheKey].lastFetch = 0;
+                console.log(`🗑️ Cache invalidated: ${cacheKey}`);
+            }
+        }
+
+        function invalidateCaches(keys) {
+            keys.forEach(key => invalidateCache(key));
+        }
+
+        // ======================== UTILITY ========================
+        function escapeHtml(text) { 
+            if (!text) return ''; 
+            const div = document.createElement('div'); 
+            div.textContent = text; 
+            return div.innerHTML; 
+        }
+
+        function showToast(msg, type = 'success') {
+            let toast = document.getElementById('toast');
+            if (toast) { 
+                const icon = toast.querySelector('i');
+                const messageSpan = document.getElementById('toast-message');
+                
+                if (type === 'error') {
+                    icon.className = 'fas fa-exclamation-circle';
+                    toast.style.background = '#ef4444';
+                } else if (type === 'warning') {
+                    icon.className = 'fas fa-exclamation-triangle';
+                    toast.style.background = '#f59e0b';
+                } else {
+                    icon.className = 'fas fa-check-circle';
+                    toast.style.background = '#10b981';
+                }
+                
+                messageSpan.innerText = msg; 
+                toast.classList.add('show'); 
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => {
+                        toast.style.background = '#10b981';
+                        icon.className = 'fas fa-check-circle';
+                    }, 500);
+                }, 3000);
+            }
+            else alert(msg);
+        }
+
+        function getCookie(name) {
+            let value = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        value = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return value;
+        }
+
+        // ======================== IMAGE COMPRESSION ========================
+        async function compressImage(file, maxSizeKB = 800, maxWidth = 1200, maxHeight = 1200) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('File bukan gambar'));
+                    return;
+                }
+                
+                if (file.size < maxSizeKB * 1024) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        if (width > maxWidth || height > maxHeight) {
+                            if (width > height) {
+                                height = (height * maxWidth) / width;
+                                width = maxWidth;
+                            } else {
+                                width = (width * maxHeight) / height;
+                                height = maxHeight;
+                            }
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        let quality = 0.8;
+                        let result = canvas.toDataURL('image/jpeg', quality);
+                        
+                        while (result.length > maxSizeKB * 1024 && quality > 0.3) {
+                            quality -= 0.1;
+                            result = canvas.toDataURL('image/jpeg', quality);
+                        }
+                        
+                        const originalSize = (file.size / 1024).toFixed(1);
+                        const compressedSize = (result.length / 1024).toFixed(1);
+                        console.log(`📸 Kompresi: ${originalSize}KB → ${compressedSize}KB`);
+                        
+                        resolve(result);
+                    };
+                    img.onerror = () => reject(new Error('Gagal memuat gambar'));
+                };
+                reader.onerror = () => reject(new Error('Gagal membaca file'));
+            });
+        }
+
+        // ======================== MISSING DOCUMENT API ========================
+        const MISSING_API_BASE = '/api/missing-document';
+
+        async function loadMissingDataFromDB(forceRefresh = false) {
+            return getCachedData('missing', async () => {
+                try {
+                    const response = await fetch(`${MISSING_API_BASE}/nasabah/?tahun=2026`, { 
+                        headers: { 'X-CSRFToken': getCookie('csrftoken') } 
+                    });
+                    if (!response.ok) throw new Error('Gagal memuat data');
+                    const data = await response.json();
+                    monthlyData = {};
+                    data.forEach(nasabah => {
+                        let dokumenList = nasabah.dokumen_list || [];
+                        if (dokumenList.length === 0) {
+                            dokumenList = [...STANDARD_DOKUMEN_LIST];
+                        }
+                        monthlyData[nasabah.id_nasabah] = {
+                            nama: nasabah.nama || 'Nasabah',
+                            dokumen_list: dokumenList,
+                            dataTahunan: nasabah.data_tahunan || {}
+                        };
+                    });
+                    
+                    await loadAllCatatanFromDBWithLimit();
+                    renderYearly2026();
+                    showToast(`✅ ${Object.keys(monthlyData).length} nasabah dimuat`);
+                    return monthlyData;
+                } catch (error) { 
+                    console.error(error); 
+                    showToast('❌ Gagal memuat data', 'error'); 
+                    return monthlyData; 
+                }
+            }, forceRefresh);
+        }
+
+        async function loadAllCatatanFromDBWithLimit() {
+            const nasabahIds = Object.keys(monthlyData);
+            const batchSize = 5;
+            
+            for (let i = 0; i < nasabahIds.length; i += batchSize) {
+                const batch = nasabahIds.slice(i, i + batchSize);
+                await Promise.all(batch.map(async (id) => {
+                    if (!catatanDokumen[id]) catatanDokumen[id] = {};
+                    const dokumenList = monthlyData[id]?.dokumen_list || [];
+                    const dokumenBatch = dokumenList.slice(0, 10);
+                    await Promise.all(dokumenBatch.map(async (dokumen) => {
+                        try {
+                            const res = await fetch(`${MISSING_API_BASE}/catatan/${id}/${encodeURIComponent(dokumen)}/`);
+                            const data = await res.json();
+                            if (data.catatan) catatanDokumen[id][dokumen] = data.catatan;
+                        } catch(e) {}
+                    }));
+                }));
+            }
+        }
+
+        async function updateDokumenStatusToDB(nasabahId, dokumen, status, catatan) {
+            try {
+                const response = await fetch(`${MISSING_API_BASE}/update-status/`, {
+                    method: 'PUT', 
+                    headers: { 
+                        'Content-Type': 'application/json', 
+                        'X-CSRFToken': getCookie('csrftoken') 
+                    },
+                    body: JSON.stringify({ 
+                        nasabah_id: nasabahId, 
+                        tahun: '2026', 
+                        dokumen: dokumen, 
+                        status: status, 
+                        catatan: catatan 
+                    })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    if (!catatanDokumen[nasabahId]) catatanDokumen[nasabahId] = {};
+                    catatanDokumen[nasabahId][dokumen] = catatan;
+                    showToast(result.message);
+                    invalidateCache('missing');
+                    await loadMissingDataFromDB(true);
+                    return true;
+                }
+            } catch (error) { 
+                showToast('❌ Gagal update status', 'error'); 
+                return false; 
+            }
+        }
+
+        async function updatePembayaranToDB(nasabahId, bulan, statusBayar) {
+            try {
+                const response = await fetch(`${MISSING_API_BASE}/update-pembayaran/`, {
+                    method: 'PUT', 
+                    headers: { 
+                        'Content-Type': 'application/json', 
+                        'X-CSRFToken': getCookie('csrftoken') 
+                    },
+                    body: JSON.stringify({ 
+                        nasabah_id: nasabahId, 
+                        tahun: '2026', 
+                        bulan: bulan, 
+                        bayar: statusBayar 
+                    })
+                });
+                const result = await response.json();
+                if (result.success) { 
+                    showToast(result.message); 
+                    invalidateCache('missing');
+                    await loadMissingDataFromDB(true); 
+                    return true; 
+                }
+            } catch (error) { 
+                showToast('❌ Gagal update pembayaran', 'error'); 
+                return false; 
+            }
+        }
+
+        // ======================== MISSING DOCUMENT RENDER ========================
+        let currentNasabah = '', currentDokumen = '';
+
+        function openUpdateWithCatatan(nasabahId, dokumen) {
+            currentNasabah = nasabahId; 
+            currentDokumen = dokumen;
+            let nasabah = monthlyData[nasabahId];
+            if (!nasabah) return;
+            document.getElementById('dokumen-nama-nasabah').innerText = nasabah.nama;
+            document.getElementById('dokumen-jenis').innerText = dokumen;
+            document.getElementById('update-status-dokumen').value = 'kurang';
+            document.getElementById('catatan-dokumen').value = catatanDokumen[nasabahId]?.[dokumen] || '';
+            document.getElementById('modal-update-dokumen').style.display = 'flex';
+        }
+
+        function saveUpdateWithCatatan() {
+            updateDokumenStatusToDB(
+                currentNasabah, 
+                currentDokumen, 
+                document.getElementById('update-status-dokumen').value, 
+                document.getElementById('catatan-dokumen').value
+            );
+            document.getElementById('modal-update-dokumen').style.display = 'none';
+        }
+
+        function showCatatanDetail(nasabahId, dokumen) {
+            let catatan = catatanDokumen[nasabahId]?.[dokumen] || 'Tidak ada catatan';
+            document.getElementById('catatan-content').innerHTML = `
+                <div>
+                    <p><strong>Dokumen:</strong> ${dokumen}</p>
+                    <p><strong>Nasabah:</strong> ${monthlyData[nasabahId]?.nama}</p>
+                    <hr>
+                    <div style="background:#fefce8;padding:16px;border-radius:12px;">
+                        <strong>Catatan:</strong>
+                        <pre style="white-space:pre-wrap;margin-top:12px;">${escapeHtml(catatan)}</pre>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-catatan').style.display = 'flex';
+        }
+
+        function hitungJumlahDokumenLengkap(nasabahId, tahun) {
+            let nasabah = monthlyData[nasabahId];
+            if (!nasabah) return 0;
+            let jumlah = 0;
+            for (let dok of nasabah.dokumen_list) {
+                for (let i = 1; i <= 12; i++) {
+                    let bln = i.toString().padStart(2, '0');
+                    let data = monthlyData[nasabahId]?.dataTahunan?.[tahun]?.[bln];
+                    if (data?.dokumen?.[dok] === 'lengkap') { 
+                        jumlah++; 
+                        break; 
+                    }
+                }
+            }
+            return jumlah;
+        }
+
+        function confirmDeleteNasabah(idNasabah, namaNasabah) {
+            if (confirm(`⚠️ PERINGATAN!\n\nAnda akan menghapus nasabah:\n"${namaNasabah}" (ID: ${idNasabah})\n\nData yang akan dihapus:\n- Data nasabah ini\n- Semua checklist dokumen (12 bulan)\n- Semua catatan dokumen\n\nYakin ingin menghapus?`)) {
+                deleteNasabahFromDB(idNasabah, namaNasabah);
+            }
+        }
+
+        async function deleteNasabahFromDB(idNasabah, namaNasabah) {
+            try {
+                showToast(`🔄 Menghapus nasabah ${namaNasabah}...`);
+                const response = await fetch(`${MISSING_API_BASE}/nasabah/delete/${idNasabah}/`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast(`✅ ${result.message || `Nasabah ${namaNasabah} berhasil dihapus`}`);
+                    invalidateCache('missing');
+                    await loadMissingDataFromDB(true);
+                } else {
+                    showToast(`❌ Gagal menghapus: ${result.error || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting nasabah:', error);
+                showToast('❌ Gagal menghapus nasabah', 'error');
+            }
+        }
+
+        function renderYearly2026() {
+            let searchText = document.getElementById('search-nasabah-2026')?.value.toLowerCase().trim() || '';
+            let container = document.getElementById('missing-document-container-2026');
+            if (!container) return;
+            let html = '', bulanNama = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+            
+            let filteredIds = Object.keys(monthlyData).filter(id => monthlyData[id]?.nama?.toLowerCase().includes(searchText));
+            
+            if (filteredIds.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="text-align:center;padding:60px;">
+                    <i class="fas fa-folder-open" style="font-size:48px;"></i>
+                    <p>Tidak ada nasabah dengan nama "${searchText}"</p>
+                </div>`;
+                return;
+            }
+            
+            filteredIds.sort((a,b) => (monthlyData[a]?.nama || '').localeCompare(monthlyData[b]?.nama || ''));
+            
+            for (let id of filteredIds) {
+                let nasabah = monthlyData[id];
+                let dataTahunan = nasabah.dataTahunan || {};
+                let semuaDataBulan = [];
+                for (let i = 1; i <= 12; i++) { 
+                    let bln = i.toString().padStart(2,'0'); 
+                    if (dataTahunan[bln]) semuaDataBulan.push({ bulan: i, data: dataTahunan[bln] }); 
+                }
+                if (semuaDataBulan.length === 0) continue;
+                
+                let jumlahLengkap = hitungJumlahDokumenLengkap(id, "2026");
+                let totalDokumen = nasabah.dokumen_list.length;
+                
+                html += `<div style="background:white;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,0.08);border:1px solid #e2e8f0;margin-bottom:24px;" id="card-nasabah-${id}">
+                    <div style="background:linear-gradient(135deg,#1e3a5f,#0f2b42);color:white;padding:20px 24px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+                            <div>
+                                <i class="fas fa-user-circle" style="font-size:32px;margin-right:12px;"></i>
+                                <strong style="font-size:20px;">${escapeHtml(nasabah.nama)}</strong>
+                                <span style="margin-left:12px;font-size:12px;background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:20px;">ID: ${escapeHtml(id)}</span>
+                            </div>
+                            <div style="display:flex;gap:10px;align-items:center;">
+                                <div style="background:#2d4a6e;padding:6px 16px;border-radius:30px;font-size:13px;">
+                                    <i class="fas fa-chart-simple"></i> ${jumlahLengkap}/${totalDokumen} dokumen lengkap
+                                </div>
+                                <button class="btn-delete-nasabah" onclick="confirmDeleteNasabah('${id}', '${escapeHtml(nasabah.nama).replace(/'/g, "\\'")}')" 
+                                    style="background:#dc2626;border:none;color:white;padding:6px 14px;border-radius:30px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="padding:24px;">
+                        <div style="margin-bottom:32px;">
+                            <h4 style="margin:0 0 16px 0;color:#1e3a5f;"><i class="fas fa-file-alt"></i> Kelengkapan Dokumen <span style="font-size:12px;color:#64748b;">(klik item untuk ubah status)</span></h4>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;">`;
+                
+                for (let dok of nasabah.dokumen_list) {
+                    let isLengkap = false;
+                    for (let item of semuaDataBulan) { 
+                        if (item.data.dokumen?.[dok] === 'lengkap') { 
+                            isLengkap = true; 
+                            break; 
+                        } 
+                    }
+                    let statusColor = isLengkap ? '#10b981' : '#ef4444';
+                    let statusIcon = isLengkap ? 'fa-check-circle' : 'fa-times-circle';
+                    let statusText = isLengkap ? 'Lengkap ✓' : 'Belum ✗';
+                    let catatan = catatanDokumen[id]?.[dok] || '';
+                    let hasCatatan = catatan && catatan.trim() !== '';
+                    
+                    html += `<div style="background:#f8fafc;border-radius:12px;padding:12px 14px;border-left:4px solid ${statusColor};cursor:pointer;" onclick="openUpdateWithCatatan('${id}', '${dok.replace(/'/g, "\\'")}')">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div>
+                                <i class="fas fa-file-pdf" style="color:#f37021;margin-right:10px;"></i>
+                                <span style="font-weight:500;">${escapeHtml(dok)}</span>
+                                ${hasCatatan ? `<span style="background:#fef3c7;padding:2px 8px;border-radius:20px;font-size:11px;margin-left:8px;" onclick="event.stopPropagation(); showCatatanDetail('${id}', '${dok.replace(/'/g, "\\'")}')"><i class="fas fa-sticky-note"></i> Catatan</span>` : ''}
+                            </div>
+                            <div style="color:${statusColor};font-size:13px;">
+                                <i class="fas ${statusIcon}"></i> ${statusText}
+                            </div>
+                        </div>
+                        <div style="margin-top:6px;font-size:11px;color:#94a3b8;">Klik untuk ubah status & catatan</div>
+                    </div>`;
+                }
+                
+                html += `</div></div>
+                        <div style="margin-top:24px;">
+                            <h4 style="margin:0 0 16px 0;color:#1e3a5f;"><i class="fas fa-calendar-check"></i> Kalender Pembayaran 2026 <span style="font-size:12px;color:#64748b;">(klik bulan untuk ubah status)</span></h4>
+                            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;">`;
+                
+                for (let m = 1; m <= 12; m++) {
+                    let bln = m.toString().padStart(2,'0');
+                    let bulanData = dataTahunan[bln];
+                    let isLunas = bulanData?.bayar === 'lunas';
+                    html += `<div style="text-align:center;background:#fefce8;border-radius:14px;padding:12px 6px;border:1px solid ${isLunas ? '#10b981' : '#fde047'};cursor:pointer;" onclick="toggleBayar2026('${id}', '${bln}')">
+                        <div style="font-weight:bold;margin-bottom:8px;color:#713f12;">${bulanNama[m-1]}</div>
+                        <div style="font-size:24px;color:${isLunas ? '#10b981' : '#d97706'};">
+                            <i class="fas ${isLunas ? 'fa-check-circle' : 'fa-circle'}"></i>
+                        </div>
+                        <div style="font-size:11px;margin-top:6px;color:#92400e;">${isLunas ? 'Lunas' : 'Belum'}</div>
+                    </div>`;
+                }
+                html += `</div></div></div></div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleBayar2026(nasabahId, bulan) {
+            let nasabah = monthlyData[nasabahId];
+            if (!nasabah) return;
+            let bulanData = nasabah.dataTahunan?.[bulan];
+            let newStatus = (bulanData?.bayar === 'lunas') ? 'belum' : 'lunas';
+            updatePembayaranToDB(nasabahId, bulan, newStatus);
+        }
+
+        // ======================== STAFF TASKS API ========================
+        async function loadTasksFromDB(forceRefresh = false) {
+            return getCachedData('tasks', async () => {
+                try {
+                    const response = await fetch('/api/staff-tasks/');
+                    const tasks = await response.json();
+                    renderTasksTable(tasks);
+                    return tasks;
+                } catch (error) { 
+                    console.error(error); 
+                    showToast('Gagal memuat tugas', 'error'); 
+                    return []; 
+                }
+            }, forceRefresh);
+        }
+
+        function renderTasksTable(tasks) {
+            const tbody = document.getElementById('tasks-table-body');
+            if (!tbody) return;
+            if (tasks.length === 0) { 
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data tugas</td></tr>'; 
+                return; 
+            }
+            let html = '';
+            tasks.forEach(task => {
+                const statusClass = task.status === 'selesai' ? 'status-selesai' : (task.status === 'proses' ? 'status-proses' : 'status-pending');
+                const statusText = task.status === 'selesai' ? 'Selesai' : (task.status === 'proses' ? 'Proses' : 'Pending');
+                html += `<tr data-id="${task.id}">
+                    <td>${task.jam}</td>
+                    <td><strong>${escapeHtml(task.nama)}</strong></td>
+                    <td>${escapeHtml(task.jenis_tugas)}</td>
+                    <td>${escapeHtml(task.lokasi_berkas)}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                    <td>${escapeHtml(task.petugas)}</td>
+                    <td><div class="btn-group"><button class="btn-icon" onclick="editTask(${task.id})"><i class="fas fa-edit"></i></button><button class="btn-icon" onclick="deleteTask(${task.id})"><i class="fas fa-trash"></i></button></div></td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        async function addTaskToDB(taskData) {
+            try {
+                const response = await fetch('/api/staff-tasks/', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(taskData) 
+                });
+                const result = await response.json();
+                if (result.success) { 
+                    showToast('✅ Tugas ditambahkan!'); 
+                    invalidateCache('tasks');
+                    await loadTasksFromDB(true); 
+                    return true; 
+                }
+            } catch (error) { 
+                showToast('❌ Gagal menambah tugas', 'error'); 
+                return false; 
+            }
+        }
+
+        async function updateTaskInDB(id, taskData) {
+            try {
+                const response = await fetch(`/api/staff-tasks/${id}/`, { 
+                    method: 'PUT', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(taskData) 
+                });
+                const result = await response.json();
+                if (result.success) { 
+                    showToast('✅ Tugas diupdate!'); 
+                    invalidateCache('tasks');
+                    await loadTasksFromDB(true); 
+                    return true; 
+                }
+            } catch (error) { 
+                showToast('❌ Gagal update tugas', 'error'); 
+                return false; 
+            }
+        }
+
+        async function deleteTaskFromDB(id) {
+            if (!confirm('Hapus tugas ini?')) return;
+            try {
+                await fetch(`/api/staff-tasks/${id}/`, { method: 'DELETE' });
+                showToast('🗑️ Tugas dihapus'); 
+                invalidateCache('tasks');
+                await loadTasksFromDB(true);
+            } catch (error) { 
+                showToast('❌ Gagal hapus tugas', 'error'); 
+            }
+        }
+
+        function openAddTaskModal() {
+            editingTaskId = null;
+            document.getElementById('modal-task-title').innerHTML = '<i class="fas fa-plus-circle"></i> Tambah Tugas Staff';
+            document.getElementById('task-jam').value = '';
+            document.getElementById('task-nama').value = '';
+            document.getElementById('task-jenis').value = '';
+            document.getElementById('task-lokasi').value = '';
+            document.getElementById('task-status').value = 'pending';
+            document.getElementById('task-petugas').value = '';
+            document.getElementById('modal-task').style.display = 'flex';
+        }
+
+        function editTask(id) {
+            const row = document.querySelector(`#tasks-table-body tr[data-id="${id}"]`);
+            if (!row) return;
+            const cells = row.querySelectorAll('td');
+            editingTaskId = id;
+            document.getElementById('modal-task-title').innerHTML = '<i class="fas fa-edit"></i> Edit Tugas Staff';
+            document.getElementById('task-jam').value = cells[0].innerText;
+            document.getElementById('task-nama').value = cells[1].innerText.replace(/<[^>]*>/g, '');
+            document.getElementById('task-jenis').value = cells[2].innerText;
+            document.getElementById('task-lokasi').value = cells[3].innerText;
+            let status = 'pending';
+            if (cells[4].classList.contains('status-selesai')) status = 'selesai';
+            else if (cells[4].classList.contains('status-proses')) status = 'proses';
+            document.getElementById('task-status').value = status;
+            document.getElementById('task-petugas').value = cells[5].innerText;
+            document.getElementById('modal-task').style.display = 'flex';
+        }
+
+        async function saveTask() {
+            const jam = document.getElementById('task-jam').value;
+            const nama = document.getElementById('task-nama').value.trim();
+            const jenis_tugas = document.getElementById('task-jenis').value.trim();
+            const lokasi_berkas = document.getElementById('task-lokasi').value.trim();
+            const status = document.getElementById('task-status').value;
+            const petugas = document.getElementById('task-petugas').value.trim();
+            if (!jam || !nama || !jenis_tugas || !lokasi_berkas || !petugas) { 
+                showToast('❌ Lengkapi semua data!', 'error'); 
+                return; 
+            }
+            const taskData = { jam, nama, jenis_tugas, lokasi_berkas, status, petugas };
+            if (editingTaskId) await updateTaskInDB(editingTaskId, taskData);
+            else await addTaskToDB(taskData);
+            document.getElementById('modal-task').style.display = 'none';
+            editingTaskId = null;
+        }
+
+        function deleteTask(id) { deleteTaskFromDB(id); }
+
+        // ======================== DATA ASSETS API ========================
+        async function loadAssetsFromDB(forceRefresh = false) {
+            return getCachedData('assets', async () => {
+                try {
+                    const response = await fetch('/api/data-assets/');
+                    if (!response.ok) throw new Error('Gagal memuat asset');
+                    const assets = await response.json();
+                    dataAssets = assets;
+                    renderAssetsTable();
+                    updateAssetStats();
+                    return assets;
+                } catch (error) { 
+                    console.error(error); 
+                    showToast('Gagal memuat asset', 'error'); 
+                    return dataAssets || []; 
+                }
+            }, forceRefresh);
+        }
+
+        function showAssetToDashboard(assetId) {
+            const asset = dataAssets.find(a => a.id === assetId);
+            if (!asset) {
+                showToast('❌ Data asset tidak ditemukan', 'error');
+                return;
+            }
+            
+            const assetData = {
+                id: asset.id,
+                nama_properti: asset.nama_properti || '-',
+                pemilik: asset.pemilik || asset.nasabah_nama || '-',
+                id_nasabah: asset.id_nasabah || '-',
+                lokasi: asset.lokasi || '-',
+                luas_tanah: asset.luas_tanah || '-',
+                luas_bangunan: asset.luas_bangunan || '-',
+                harga_limit: asset.harga_limit || 0,
+                jaminan: asset.jaminan || '-',
+                jenis_asset: asset.jenis_asset || 'rumah',
+                deskripsi: asset.deskripsi || 'Properti lelang dengan dokumen lengkap dan siap untuk dilelang.'
+            };
+            
+            const hargaFormatted = new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(assetData.harga_limit);
+            
+            const modalHtml = `
+                <div id="modal-show-asset" class="modal" style="display: flex;">
+                    <div class="modal-card" style="max-width: 550px;">
+                        <div class="modal-header" style="background: linear-gradient(135deg, #f37021, #e05e0e); color: white;">
+                            <h3><i class="fas fa-building"></i> Detail Properti</h3>
+                            <button class="modal-close" onclick="closeShowAssetModal()" style="color: white;">&times;</button>
+                        </div>
+                        <div class="modal-body" style="padding: 0;">
+                            <div style="padding: 24px;">
+                                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 30px; text-align: center; margin-bottom: 20px;">
+                                    <i class="fas fa-home" style="font-size: 64px; color: white; opacity: 0.9;"></i>
+                                    <h3 style="color: white; margin-top: 12px;">${escapeHtml(assetData.nama_properti)}</h3>
+                                    <p style="color: rgba(255,255,255,0.8); margin: 0;">${escapeHtml(assetData.lokasi)}</p>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                                    <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                        <div style="font-size: 11px; color: #64748b;">Pemilik</div>
+                                        <div style="font-weight: 600;">${escapeHtml(assetData.pemilik)}</div>
+                                    </div>
+                                    <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                        <div style="font-size: 11px; color: #64748b;">ID Nasabah</div>
+                                        <div style="font-weight: 600;">${escapeHtml(assetData.id_nasabah)}</div>
+                                    </div>
+                                    <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                        <div style="font-size: 11px; color: #64748b;">Luas Tanah</div>
+                                        <div style="font-weight: 600;">${escapeHtml(assetData.luas_tanah)}</div>
+                                    </div>
+                                    <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                        <div style="font-size: 11px; color: #64748b;">Luas Bangunan</div>
+                                        <div style="font-weight: 600;">${escapeHtml(assetData.luas_bangunan)}</div>
+                                    </div>
+                                    <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                        <div style="font-size: 11px; color: #64748b;">Jaminan</div>
+                                        <div style="font-weight: 600;">${escapeHtml(assetData.jaminan)}</div>
+                                    </div>
+                                    <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                        <div style="font-size: 11px; color: #64748b;">Jenis Asset</div>
+                                        <div style="font-weight: 600;">${escapeHtml(assetData.jenis_asset)}</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 16px; border-radius: 12px; text-align: center; margin-bottom: 20px;">
+                                    <div style="font-size: 12px; color: #92400e;">Harga Limit Lelang</div>
+                                    <div style="font-size: 28px; font-weight: bold; color: #b45309;">${hargaFormatted}</div>
+                                </div>
+                                
+                                <div style="margin-bottom: 20px;">
+                                    <div style="font-weight: 600; margin-bottom: 8px;"><i class="fas fa-info-circle"></i> Deskripsi</div>
+                                    <p style="color: #475569; line-height: 1.5;">${escapeHtml(assetData.deskripsi)}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer" style="justify-content: space-between;">
+                            <button class="btn-outline" onclick="closeShowAssetModal()">
+                                <i class="fas fa-times"></i> Tutup
+                            </button>
+                            <button class="btn-primary" onclick="openNasabahDashboardWithAsset(${asset.id})">
+                                <i class="fas fa-external-link-alt"></i> Buka Dashboard Nasabah
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const existingModal = document.getElementById('modal-show-asset');
+            if (existingModal) existingModal.remove();
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            showToast(`📋 Menampilkan detail: ${assetData.nama_properti}`);
+        }
+
+        function closeShowAssetModal() {
+            const modal = document.getElementById('modal-show-asset');
+            if (modal) modal.remove();
+        }
+
+        function openNasabahDashboardWithAsset(assetId) {
+            const asset = dataAssets.find(a => a.id === assetId);
+            if (asset) {
+                const assetData = {
+                    id: asset.id,
+                    nama_properti: asset.nama_properti,
+                    pemilik: asset.pemilik,
+                    lokasi: asset.lokasi,
+                    luas_tanah: asset.luas_tanah,
+                    luas_bangunan: asset.luas_bangunan,
+                    harga_limit: asset.harga_limit,
+                    jaminan: asset.jaminan,
+                    id_nasabah: asset.id_nasabah,
+                    nasabah_nama: asset.nasabah_nama || asset.pemilik
+                };
+                
+                localStorage.setItem('selected_asset_from_admin', JSON.stringify(assetData));
+                localStorage.setItem('force_show_asset', 'true');
+                window.open('/nasabah/dashboard/', '_blank');
+                closeShowAssetModal();
+                showToast(`✅ Membuka dashboard nasabah dengan asset: ${asset.nama_properti}`);
+            } else {
+                showToast('❌ Data asset tidak ditemukan', 'error');
+            }
+        }
+
+        function renderAssetsTable() {
+            const tbody = document.getElementById('assets-table-body');
+            if (!tbody) return;
+            
+            console.log('Rendering assets:', dataAssets); // Debug: cek data
+            
+            if (dataAssets.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Belum ada data asset</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            dataAssets.forEach((asset, index) => {
+                const hargaFormatted = 'Rp ' + new Intl.NumberFormat('id-ID').format(asset.harga_limit);
+                const namaNasabah = asset.nasabah_nama || asset.pemilik || asset.nama_properti || 'Nasabah';
+                const isPublished = asset.status === 'publish';
+                const tahunKredit = asset.tahun_kredit || '-'; // <-- AMBIL TAHUN
+                
+                console.log(`Asset ${index + 1}: ${asset.nama_properti}, Tahun: ${tahunKredit}`); // Debug
+                
+                html += `<tr data-id="${asset.id}">
+                    <td>${index + 1}</td>
+                    <td>
+                        <strong>${escapeHtml(asset.nama_properti)}</strong><br>
+                        <small>👤 ${escapeHtml(namaNasabah)}</small><br>
+                        <small>ID: ${escapeHtml(asset.id_nasabah || '-')}</small>
+                        <br><small><i class="fas fa-calendar"></i> Tahun Kredit: <strong>${tahunKredit}</strong></small>
+                        ${isPublished ? '<br><span style="background:#10b981; color:white; padding:2px 8px; border-radius:12px; font-size:10px;"><i class="fas fa-check-circle"></i> Published</span>' : '<br><span style="background:#6b7280; color:white; padding:2px 8px; border-radius:12px; font-size:10px;"><i class="fas fa-eye-slash"></i> Draft</span>'}
+                    </td>
+                    <td>${escapeHtml(asset.lokasi)}</td>
+                    <td>${asset.luas_tanah || '-'}</td>
+                    <td>${asset.luas_bangunan || '-'}</td>
+                    <td><span style="color:#f37021; font-weight:600;">${hargaFormatted}</span></td>
+                    <td><span class="badge ${asset.jaminan === 'SHM' ? 'badge-shm' : 'badge-shgb'}">${asset.jaminan || '-'}</span></td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn-icon" onclick="editAsset(${asset.id})" title="Edit Asset"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon" onclick="deleteAssetWithMissing(${asset.id})" title="Hapus Asset" style="color:#dc2626;"><i class="fas fa-trash"></i></button>
+                            ${isPublished ? 
+                                `<button class="btn-icon" onclick="hideAsset(${asset.id})" style="background:#f59e0b; color:white;" title="Sembunyikan dari Dashboard Nasabah">
+                                    <i class="fas fa-eye-slash"></i> Unpublish
+                                </button>` :
+                                `<button class="btn-icon" onclick="publishAsset(${asset.id})" style="background:#10b981; color:white;" title="Tampilkan di Dashboard Nasabah">
+                                    <i class="fas fa-globe"></i> Publish
+                                </button>`
+                            }
+                            <button class="btn-icon" onclick="goToMissingDocument('${asset.id_nasabah}', '${escapeHtml(namaNasabah).replace(/'/g, "\\'")}')" style="background:#3b82f6; color:white;" title="Lihat di Missing Document">
+                                <i class="fas fa-file-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        async function publishAsset(id) {
+            const asset = dataAssets.find(a => a.id === id);
+            if (!asset) return;
+            
+            try {
+                showToast('🔄 Mengupdate status asset...', 'warning');
+                const response = await fetch(`/api/data-assets/${id}/publish/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ status: 'publish' })
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('✅ Asset telah dipublish ke dashboard nasabah', 'success');
+                    invalidateCaches(['assets', 'missing', 'chart', 'pie']);
+                    await loadAssetsFromDB(true);
+                    await loadMissingDataFromDB(true);
+                    await loadChart(currentPeriode, true);
+                    await initPieChart(true);
+                } else {
+                    showToast('❌ Gagal publish asset: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error publishing asset:', error);
+                showToast('❌ Gagal publish asset', 'error');
+            }
+        }
+
+        async function hideAsset(id) {
+            const asset = dataAssets.find(a => a.id === id);
+            if (!asset) return;
+            
+            if (!confirm('⚠️ Sembunyikan asset ini dari dashboard nasabah?\n\nAsset akan tetap tersimpan di database admin.')) {
+                return;
+            }
+            
+            try {
+                showToast('🔄 Menyembunyikan asset...', 'warning');
+                const response = await fetch(`/api/data-assets/${id}/hide/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ status: 'draft' })
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('✅ Asset disembunyikan dari dashboard nasabah', 'success');
+                    invalidateCaches(['assets', 'missing', 'chart', 'pie']);
+                    await loadAssetsFromDB(true);
+                    await loadMissingDataFromDB(true);
+                    await loadChart(currentPeriode, true);
+                    await initPieChart(true);
+                } else {
+                    showToast('❌ Gagal menyembunyikan asset: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error hiding asset:', error);
+                showToast('❌ Gagal menyembunyikan asset', 'error');
+            }
+        }
+
+        async function deleteAssetWithMissing(id) {
+            if (!confirm('⚠️ PERINGATAN!\n\nMenghapus asset akan menghapus:\n- Data Asset ini\n- Data Nasabah di Missing Document\n- Semua Checklist Dokumen (12 bulan)\n\nYakin ingin menghapus?')) {
+                return;
+            }
+            
+            try {
+                showToast('🔄 Menghapus asset dan data terkait...');
+                const response = await fetch(`/api/data-assets/${id}/`, { 
+                    method: 'DELETE',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('✅ ' + (result.message || 'Asset dan Missing Document berhasil dihapus'));
+                    invalidateCaches(['assets', 'missing', 'chart', 'pie']);
+                    await loadAssetsFromDB(true);
+                    await loadMissingDataFromDB(true);
+                } else {
+                    showToast('❌ Gagal menghapus: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting asset:', error);
+                showToast('❌ Gagal menghapus asset', 'error');
+            }
+        }
+
+        function goToMissingDocument(idNasabah, namaNasabah) {
+            if (!idNasabah || idNasabah === 'null' || !namaNasabah || namaNasabah === '-') {
+                showToast('❌ Data nasabah tidak lengkap', 'error');
+                return;
+            }
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.querySelector('[data-target="missing-document"]').classList.add('active');
+            document.getElementById('missing-document-content').classList.add('active');
+            loadMissingDataFromDB(true).then(() => {
+                setTimeout(() => {
+                    const searchInput = document.getElementById('search-nasabah-2026');
+                    if (searchInput) { 
+                        searchInput.value = namaNasabah; 
+                        renderYearly2026(); 
+                    }
+                    showToast(`📍 Menampilkan: ${namaNasabah}`);
+                }, 500);
+            });
+        }
+
+        function updateAssetStats() {
+            document.getElementById('total-assets').innerText = dataAssets.length;
+            let totalNilai = dataAssets.reduce((s, a) => s + (parseInt(a.harga_limit) || 0), 0);
+            document.getElementById('total-nilai-asset').innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(totalNilai);
+        }
+
+        async function addAssetToDB(assetData) {
+            try {
+                const response = await fetch('/api/data-assets/', { 
+                    method: 'POST', 
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }, 
+                    body: JSON.stringify({
+                        ...assetData,
+                        status: 'draft',
+                        standard_dokumen: STANDARD_DOKUMEN_LIST
+                    }) 
+                });
+                const result = await response.json();
+                if (result.success) { 
+                    showToast('✅ Asset ditambahkan! (Belum tampil di dashboard nasabah - perlu dipublish)', 'success'); 
+                    invalidateCaches(['assets', 'missing', 'chart', 'pie']);
+                    await loadAssetsFromDB(true); 
+                    await loadMissingDataFromDB(true); 
+                    return true; 
+                } else {
+                    showToast('❌ Gagal tambah asset: ' + (result.error || ''), 'error');
+                    return false;
+                }
+            } catch (error) { 
+                console.error('Error adding asset:', error);
+                showToast('❌ Gagal tambah asset', 'error'); 
+                return false; 
+            }
+        }
+
+        async function updateAssetInDB(id) {
+        // Ambil semua nilai dari form
+        const noAsset = document.getElementById('no-asset').value.trim();
+        const jenisAsset = document.getElementById('jenis-asset').value;
+        const namaProperti = document.getElementById('nama-properti').value.trim();
+        const lokasi = document.getElementById('lokasi-asset').value.trim();
+        let luasTanah = document.getElementById('luas-tanah').value.trim();
+        let luasBangunan = document.getElementById('luas-bangunan').value.trim();
+        const harga = document.getElementById('harga-limit').value;
+        const sertifikat = document.getElementById('sertifikat-asset').value;
+        const pemilik = document.getElementById('pemilik-asset').value.trim();
+        const tahunKredit = document.getElementById('tahun-pengambilan').value; // <-- AMBIL TAHUN
+        
+        // Validasi
+        if (!namaProperti || !lokasi || !harga || !pemilik) {
+            showToast('❌ Lengkapi semua data!', 'error');
+            return false;
+        }
+        
+        if (luasTanah && !luasTanah.includes('m²')) luasTanah += ' m²';
+        if (luasBangunan && !luasBangunan.includes('m²')) luasBangunan += ' m²';
+        
+        const assetData = {
+            no_asset: noAsset || null,
+            jenis_asset: jenisAsset,
+            nama_properti: namaProperti,
+            lokasi: lokasi,
+            luas_tanah: luasTanah || '-',
+            luas_bangunan: luasBangunan || '-',
+            harga_limit: parseInt(harga) || 0,
+            jaminan: sertifikat,
+            pemilik: pemilik,
+            tahun_kredit: parseInt(tahunKredit)  // <-- KIRIM TAHUN
+        };
+        
+        console.log('Updating asset with data:', assetData); // Debug
+        
+        try {
+            const response = await fetch(`/api/data-assets/${id}/`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(assetData)
+            });
+            const result = await response.json();
+            if (result.success) {
+                showToast('✅ Asset berhasil diupdate!');
+                invalidateCaches(['assets', 'pie']); // Hapus cache
+                await loadAssetsFromDB(true); // Refresh data
+                await initPieChart(true); // Refresh pie chart
+                return true;
+            } else {
+                showToast('❌ Gagal update: ' + (result.error || 'Unknown error'), 'error');
+                return false;
+            }
+        } catch (error) {
+            console.error('Error updating asset:', error);
+            showToast('❌ Gagal update asset', 'error');
+            return false;
+        }
+    }
+
+        async function addAssetFromModal() {
+        const noAsset = document.getElementById('no-asset').value.trim();
+        const jenisAsset = document.getElementById('jenis-asset').value;
+        const namaProperti = document.getElementById('nama-properti').value.trim();
+        const lokasi = document.getElementById('lokasi-asset').value.trim();
+        let luasTanah = document.getElementById('luas-tanah').value.trim();
+        let luasBangunan = document.getElementById('luas-bangunan').value.trim();
+        const harga = document.getElementById('harga-limit').value;
+        const sertifikat = document.getElementById('sertifikat-asset').value;
+        const pemilik = document.getElementById('pemilik-asset').value.trim();
+        const tahunKredit = document.getElementById('tahun-pengambilan').value; // <-- AMBIL TAHUN
+        
+        if (!namaProperti || !lokasi || !harga || !pemilik) { 
+            showToast('❌ Lengkapi semua data!', 'error'); 
+            return false; 
+        }
+        if (luasTanah && !luasTanah.includes('m²')) luasTanah += ' m²';
+        if (luasBangunan && !luasBangunan.includes('m²')) luasBangunan += ' m²';
+        
+        const result = await addAssetToDB({
+            no_asset: noAsset || null, 
+            jenis_asset: jenisAsset, 
+            nama_properti: namaProperti, 
+            lokasi: lokasi,
+            luas_tanah: luasTanah || '-', 
+            luas_bangunan: luasBangunan || '-', 
+            harga_limit: parseInt(harga) || 0,
+            jaminan: sertifikat, 
+            pemilik: pemilik,
+            tahun_kredit: parseInt(tahunKredit)  // <-- KIRIM TAHUN
+        });
+        
+        if (result) { 
+            resetAssetForm(); 
+            document.getElementById('modal-asset').style.display = 'none'; 
+        }
+        return result;
+    }
+
+        function editAsset(id) {
+            const asset = dataAssets.find(a => a.id === id);
+            if (!asset) {
+                showToast('❌ Data asset tidak ditemukan', 'error');
+                return;
+            }
+            
+            console.log('Editing asset:', asset); // Debug: lihat data asset
+            
+            document.getElementById('no-asset').value = asset.no_asset || '';
+            document.getElementById('jenis-asset').value = asset.jenis_asset || 'rumah';
+            document.getElementById('nama-properti').value = asset.nama_properti || '';
+            document.getElementById('lokasi-asset').value = asset.lokasi || '';
+            document.getElementById('luas-tanah').value = (asset.luas_tanah || '').replace(' m²', '');
+            document.getElementById('luas-bangunan').value = (asset.luas_bangunan || '').replace(' m²', '');
+            document.getElementById('harga-limit').value = asset.harga_limit || '';
+            document.getElementById('sertifikat-asset').value = asset.jaminan || 'SHM';
+            document.getElementById('pemilik-asset').value = asset.pemilik || '';
+            
+            // ========== SET TAHUN KREDIT ==========
+            const tahunSelect = document.getElementById('tahun-pengambilan');
+            if (tahunSelect && asset.tahun_kredit) {
+                tahunSelect.value = asset.tahun_kredit.toString();
+                console.log('Set tahun ke:', asset.tahun_kredit); // Debug
+            } else if (tahunSelect) {
+                tahunSelect.value = '2026'; // default
+            }
+            // ======================================
+            
+            editingAssetId = id;
+            const simpanBtn = document.getElementById('btn-simpan-asset');
+            simpanBtn.innerHTML = '<i class="fas fa-save"></i> Update Asset';
+            simpanBtn.onclick = async function() {
+                await updateAssetInDB(editingAssetId);
+            };
+            document.getElementById('modal-asset').style.display = 'flex';
+        }
+
+        function resetAssetForm() {
+            document.getElementById('no-asset').value = '';
+            document.getElementById('nama-properti').value = '';
+            document.getElementById('lokasi-asset').value = '';
+            document.getElementById('luas-tanah').value = '';
+            document.getElementById('luas-bangunan').value = '';
+            document.getElementById('harga-limit').value = '';
+            document.getElementById('pemilik-asset').value = '';
+            const simpanBtn = document.getElementById('btn-simpan-asset');
+            simpanBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Asset';
+            simpanBtn.onclick = () => addAssetFromModal();
+            editingAssetId = null;
+        }
+
+        function deleteAsset(id) { deleteAssetWithMissing(id); }
+
+        // ======================== ARCHIVE MAPPING API ========================
+        let editingArchiveId = null;
+
+        async function loadArchivesFromDB(forceRefresh = false) {
+            return getCachedData('archives', async () => {
+                try {
+                    showToast('🔄 Memuat data arsip...', 'warning');
+                    const response = await fetch('/api/archive-mapping/');
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const archives = await response.json();
+                    console.log('📦 Data archive mapping dari DB:', archives);
+                    
+                    if (archives.length === 0) {
+                        showToast('⚠️ Belum ada data arsip, silakan tambah data', 'warning');
+                    } else {
+                        showToast(`✅ ${archives.length} data arsip dimuat`, 'success');
+                    }
+                    
+                    renderArchivesTable(archives);
+                    return archives;
+                } catch (error) { 
+                    console.error('Error loading archives:', error);
+                    showToast('❌ Gagal memuat data arsip: ' + error.message, 'error'); 
+                    return []; 
+                }
+            }, forceRefresh);
+        }
+
+        function renderArchivesTable(archives) {
+            const tbody = document.getElementById('archives-table-body');
+            if (!tbody) {
+                console.error('Element archives-table-body tidak ditemukan!');
+                return;
+            }
+            
+            console.log('Rendering archives:', archives);
+            
+            if (archives.length === 0) { 
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data arsip</td></tr>'; 
+                return; 
+            }
+            
+            let html = '';
+            archives.forEach(a => { 
+                html += `
+                    <tr data-id="${a.id}">
+                        <td><strong>${escapeHtml(a.kode_arsip)}</strong></td>
+                        <td>${escapeHtml(a.dokumen)}</td>
+                        <td>${escapeHtml(a.id_nasabah)}</td>
+                        <td>${escapeHtml(a.nama_nasabah)}</td>
+                        <td>${escapeHtml(a.rak)}</td>
+                        <td>${escapeHtml(a.box)}</td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn-icon" onclick="editArchive(${a.id})" title="Edit Arsip">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon" onclick="deleteArchive(${a.id})" title="Hapus Arsip" style="color:#dc2626;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `; 
+            });
+            tbody.innerHTML = html;
+        }
+
+        async function addArchiveToDB(data) {
+            if (!data.kode_arsip || !data.dokumen || !data.id_nasabah || !data.nama_nasabah || !data.rak || !data.box) {
+                showToast('❌ Semua field harus diisi!', 'error');
+                return false;
+            }
+            
+            try {
+                const response = await fetch('/api/archive-mapping/', { 
+                    method: 'POST', 
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }, 
+                    body: JSON.stringify(data) 
+                });
+                const result = await response.json();
+                if (result.success) { 
+                    showToast('✅ Arsip berhasil ditambahkan'); 
+                    invalidateCache('archives');
+                    await loadArchivesFromDB(true); 
+                    return true; 
+                } else {
+                    showToast('❌ Gagal tambah arsip: ' + (result.error || 'Unknown error'), 'error');
+                    return false;
+                }
+            } catch (error) { 
+                console.error('Error adding archive:', error);
+                showToast('❌ Gagal tambah arsip: ' + error.message, 'error'); 
+                return false; 
+            }
+        }
+
+        async function updateArchiveInDB(id, data) {
+            if (!data.kode_arsip || !data.dokumen || !data.id_nasabah || !data.nama_nasabah || !data.rak || !data.box) {
+                showToast('❌ Semua field harus diisi!', 'error');
+                return false;
+            }
+            
+            try {
+                const response = await fetch(`/api/archive-mapping/${id}/`, { 
+                    method: 'PUT', 
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }, 
+                    body: JSON.stringify(data) 
+                });
+                const result = await response.json();
+                if (result.success) { 
+                    showToast('✅ Arsip berhasil diupdate'); 
+                    invalidateCache('archives');
+                    await loadArchivesFromDB(true); 
+                    return true; 
+                } else {
+                    showToast('❌ Gagal update arsip: ' + (result.error || 'Unknown error'), 'error');
+                    return false;
+                }
+            } catch (error) { 
+                console.error('Error updating archive:', error);
+                showToast('❌ Gagal update arsip: ' + error.message, 'error'); 
+                return false; 
+            }
+        }
+
+        async function deleteArchiveFromDB(id) {
+            if (!confirm('⚠️ Hapus arsip ini?\n\nData akan dihapus permanen!')) return;
+            try { 
+                const response = await fetch(`/api/archive-mapping/${id}/`, { 
+                    method: 'DELETE',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('✅ Arsip berhasil dihapus'); 
+                    invalidateCache('archives');
+                    await loadArchivesFromDB(true);
+                } else {
+                    showToast('❌ Gagal hapus arsip: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) { 
+                console.error('Error deleting archive:', error);
+                showToast('❌ Gagal hapus arsip: ' + error.message, 'error'); 
+            }
+        }
+
+        function openAddArchiveModal() {
+            editingArchiveId = null;
+            document.getElementById('modal-archive-title').innerHTML = '<i class="fas fa-plus-circle"></i> Tambah Arsip';
+            document.getElementById('archive-kode').value = '';
+            document.getElementById('archive-dokumen').value = '';
+            document.getElementById('archive-id-nasabah').value = '';
+            document.getElementById('archive-nama-nasabah').value = '';
+            document.getElementById('archive-rak').value = '';
+            document.getElementById('archive-box').value = '';
+            document.getElementById('modal-archive').style.display = 'flex';
+        }
+
+        async function editArchive(id) {
+            try {
+                const response = await fetch('/api/archive-mapping/');
+                const archives = await response.json();
+                const archive = archives.find(a => a.id === id);
+                
+                if (!archive) {
+                    showToast('❌ Data arsip tidak ditemukan', 'error');
+                    return;
+                }
+                
+                editingArchiveId = id;
+                document.getElementById('modal-archive-title').innerHTML = '<i class="fas fa-edit"></i> Edit Arsip';
+                document.getElementById('archive-kode').value = archive.kode_arsip || '';
+                document.getElementById('archive-dokumen').value = archive.dokumen || '';
+                document.getElementById('archive-id-nasabah').value = archive.id_nasabah || '';
+                document.getElementById('archive-nama-nasabah').value = archive.nama_nasabah || '';
+                document.getElementById('archive-rak').value = archive.rak || '';
+                document.getElementById('archive-box').value = archive.box || '';
+                
+                const saveBtn = document.getElementById('btn-simpan-archive');
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Update Arsip';
+                saveBtn.onclick = () => saveArchiveEdit();
+                
+                document.getElementById('modal-archive').style.display = 'flex';
+            } catch (error) {
+                console.error('Error loading archive for edit:', error);
+                showToast('❌ Gagal memuat data arsip', 'error');
+            }
+        }
+
+        async function saveArchive() {
+            const data = {
+                kode_arsip: document.getElementById('archive-kode').value.trim(),
+                dokumen: document.getElementById('archive-dokumen').value.trim(),
+                id_nasabah: document.getElementById('archive-id-nasabah').value.trim(),
+                nama_nasabah: document.getElementById('archive-nama-nasabah').value.trim(),
+                rak: document.getElementById('archive-rak').value.trim(),
+                box: document.getElementById('archive-box').value.trim()
+            };
+            
+            if (!data.kode_arsip || !data.dokumen || !data.id_nasabah || !data.nama_nasabah || !data.rak || !data.box) { 
+                showToast('❌ Lengkapi semua data!', 'error'); 
+                return; 
+            }
+            
+            const success = await addArchiveToDB(data);
+            if (success) {
+                document.getElementById('modal-archive').style.display = 'none';
+                editingArchiveId = null;
+                const saveBtn = document.getElementById('btn-simpan-archive');
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Simpan';
+                saveBtn.onclick = () => saveArchive();
+            }
+        }
+
+        async function saveArchiveEdit() {
+            if (!editingArchiveId) {
+                showToast('❌ Error: ID arsip tidak ditemukan', 'error');
+                return;
+            }
+            
+            const data = {
+                kode_arsip: document.getElementById('archive-kode').value.trim(),
+                dokumen: document.getElementById('archive-dokumen').value.trim(),
+                id_nasabah: document.getElementById('archive-id-nasabah').value.trim(),
+                nama_nasabah: document.getElementById('archive-nama-nasabah').value.trim(),
+                rak: document.getElementById('archive-rak').value.trim(),
+                box: document.getElementById('archive-box').value.trim()
+            };
+            
+            if (!data.kode_arsip || !data.dokumen || !data.id_nasabah || !data.nama_nasabah || !data.rak || !data.box) { 
+                showToast('❌ Lengkapi semua data!', 'error'); 
+                return; 
+            }
+            
+            const success = await updateArchiveInDB(editingArchiveId, data);
+            if (success) {
+                document.getElementById('modal-archive').style.display = 'none';
+                editingArchiveId = null;
+                const saveBtn = document.getElementById('btn-simpan-archive');
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Simpan';
+                saveBtn.onclick = () => saveArchive();
+            }
+        }
+
+        function deleteArchive(id) { 
+            deleteArchiveFromDB(id); 
+        }
+
+        document.querySelectorAll('#modal-archive .modal-close, #modal-archive .btn-cancel').forEach(btn => {
+            if (btn) {
+                btn.addEventListener('click', () => {
+                    const saveBtn = document.getElementById('btn-simpan-archive');
+                    if (saveBtn) {
+                        saveBtn.innerHTML = '<i class="fas fa-save"></i> Simpan';
+                        saveBtn.onclick = () => saveArchive();
+                    }
+                    editingArchiveId = null;
+                });
+            }
+        });
+
+        // ======================== SURVEY FOTO API ========================
+        async function loadSurveysFromDB(forceRefresh = false) {
+            return getCachedData('surveys', async () => {
+                try {
+                    const response = await fetch('/api/survey-foto/');
+                    if (!response.ok) throw new Error('Gagal memuat data');
+                    const surveys = await response.json();
+                    fotoSurveyData = surveys.map(s => ({
+                        id: s.id,
+                        nasabah: s.nama_nasabah,
+                        lokasi: s.lokasi_survey,
+                        tanggal: s.tanggal_survey,
+                        petugas: s.petugas,
+                        url: s.foto_base64 || s.foto_path || 'https://via.placeholder.com/300?text=No+Image'
+                    }));
+                    loadGallery();
+                    return surveys;
+                } catch (error) {
+                    console.error('Error loading surveys:', error);
+                    showToast('❌ Gagal memuat data survey', 'error');
+                    return [];
+                }
+            }, forceRefresh);
+        }
+
+        async function uploadSurveyToDB(surveyData) {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 30000);
+                
+                const response = await fetch('/api/survey-foto/', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify(surveyData),
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('✅ Foto survey berhasil diupload!');
+                    invalidateCache('surveys');
+                    await loadSurveysFromDB(true);
+                    return true;
+                } else {
+                    showToast('❌ Gagal upload: ' + (result.error || 'Unknown error'), 'error');
+                    return false;
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showToast('❌ Timeout! Koneksi terlalu lambat atau file terlalu besar.', 'error');
+                } else {
+                    console.error('Error uploading survey:', error);
+                    showToast('❌ Gagal mengupload foto: ' + error.message, 'error');
+                }
+                return false;
+            }
+        }
+
+        function setupUpload() {
+            const area = document.getElementById('upload-area');
+            const fileInput = document.getElementById('foto-file');
+            const previewDiv = document.getElementById('preview-foto');
+            const previewImg = document.getElementById('preview-img');
+            const removeBtn = document.getElementById('remove-preview');
+            
+            if (!area) return;
+            
+            area.onclick = () => fileInput.click();
+            
+            fileInput.onchange = async (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    
+                    if (!file.type.startsWith('image/')) {
+                        showToast('❌ Hanya file gambar yang diperbolehkan!', 'error');
+                        fileInput.value = '';
+                        return;
+                    }
+                    
+                    if (file.size > 10 * 1024 * 1024) {
+                        showToast('❌ Ukuran foto terlalu besar! Maksimal 10MB', 'error');
+                        fileInput.value = '';
+                        return;
+                    }
+                    
+                    showToast('📸 Memproses dan mengompresi gambar...', 'warning');
+                    
+                    try {
+                        const compressedBase64 = await compressImage(file, 800, 1200, 1200);
+                        previewImg.src = compressedBase64;
+                        previewDiv.style.display = 'block';
+                        area.style.display = 'none';
+                        showToast('✅ Gambar siap diupload', 'success');
+                    } catch (error) {
+                        console.error('Error compressing image:', error);
+                        showToast('❌ Gagal memproses gambar: ' + error.message, 'error');
+                        fileInput.value = '';
+                    }
+                }
+            };
+            
+            if (removeBtn) {
+                removeBtn.onclick = () => {
+                    previewDiv.style.display = 'none';
+                    area.style.display = 'block';
+                    fileInput.value = '';
+                    previewImg.src = '';
+                };
+            }
+        }
+
+        function resetUploadForm() {
+            document.getElementById('upload-nasabah').value = '';
+            document.getElementById('upload-lokasi').value = '';
+            document.getElementById('upload-tanggal').value = '';
+            document.getElementById('upload-petugas').value = '';
+            
+            const previewDiv = document.getElementById('preview-foto');
+            const area = document.getElementById('upload-area');
+            const fileInput = document.getElementById('foto-file');
+            const previewImg = document.getElementById('preview-img');
+            
+            if (previewDiv) previewDiv.style.display = 'none';
+            if (area) area.style.display = 'block';
+            if (fileInput) fileInput.value = '';
+            if (previewImg) previewImg.src = '';
+        }
+
+        async function uploadFoto() {
+            const nasabah = document.getElementById('upload-nasabah').value.trim();
+            const lokasi = document.getElementById('upload-lokasi').value.trim();
+            const tanggal = document.getElementById('upload-tanggal').value;
+            const petugas = document.getElementById('upload-petugas').value.trim();
+            const previewImg = document.getElementById('preview-img');
+            
+            if (!nasabah) { showToast('❌ Nama Nasabah wajib diisi!', 'error'); return; }
+            if (!lokasi) { showToast('❌ Lokasi Survey wajib diisi!', 'error'); return; }
+            if (!tanggal) { showToast('❌ Tanggal Survey wajib diisi!', 'error'); return; }
+            if (!petugas) { showToast('❌ Nama Petugas wajib diisi!', 'error'); return; }
+            if (!previewImg.src || previewImg.src === '' || previewImg.src.includes('placeholder')) {
+                showToast('❌ Silakan pilih foto terlebih dahulu!', 'error');
+                return;
+            }
+            
+            if (previewImg.src.length > 2.5 * 1024 * 1024) {
+                showToast('⚠️ Ukuran foto masih terlalu besar, mengompresi ulang...', 'warning');
+                try {
+                    const response = await fetch(previewImg.src);
+                    const blob = await response.blob();
+                    const file = new File([blob], "photo.jpg", { type: "image/jpeg" });
+                    const compressed = await compressImage(file, 600, 1024, 1024);
+                    previewImg.src = compressed;
+                    showToast('✅ Kompresi ulang berhasil', 'success');
+                } catch (error) {
+                    showToast('⚠️ Foto mungkin terlalu besar untuk diupload', 'warning');
+                }
+            }
+            
+            if (!confirm(`Upload foto survey untuk:\nNasabah: ${nasabah}\nLokasi: ${lokasi}\nPetugas: ${petugas}\n\nYakin ingin mengupload?`)) {
+                return;
+            }
+            
+            showToast('📤 Mengupload foto... (mohon tunggu)', 'warning');
+            
+            const success = await uploadSurveyToDB({
+                nama_nasabah: nasabah,
+                lokasi_survey: lokasi,
+                tanggal_survey: tanggal,
+                petugas: petugas,
+                foto_base64: previewImg.src
+            });
+            
+            if (success) {
+                resetUploadForm();
+                document.getElementById('modal-upload-foto').style.display = 'none';
+            }
+        }
+
+        function loadGallery() {
+            const container = document.getElementById('gallery-container');
+            if (!container) return;
+            
+            const search = document.getElementById('search-foto')?.value.toLowerCase() || '';
+            
+            let filtered = fotoSurveyData;
+            
+            if (search) {
+                filtered = filtered.filter(f => 
+                    f.nasabah.toLowerCase().includes(search) || 
+                    f.petugas.toLowerCase().includes(search)
+                );
+            }
+            
+            document.getElementById('total-foto').innerText = fotoSurveyData.length;
+            const now = new Date();
+            const bulanIni = fotoSurveyData.filter(f => f.tanggal.startsWith(now.getFullYear() + '-' + (now.getMonth() + 1).toString().padStart(2, '0'))).length;
+            document.getElementById('survey-bulan-ini').innerText = bulanIni;
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-gallery"><i class="fas fa-camera-retro"></i><p>Belum ada foto survey</p><button class="btn-primary" onclick="document.getElementById(\'btn-tambah-survey\').click()" style="margin-top: 16px;"><i class="fas fa-upload"></i> Upload Foto</button></div>';
+                return;
+            }
+            
+            let html = '<div class="gallery-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">';
+            filtered.forEach((f, i) => {
+                html += `
+                    <div class="gallery-item" onclick="previewFoto(${i})" style="cursor: pointer; border-radius: 12px; overflow: hidden; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s;">
+                        <div class="gallery-image" style="position: relative; height: 200px; overflow: hidden;">
+                            <img src="${f.url}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
+                            <div class="gallery-overlay" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s;">
+                                <i class="fas fa-search-plus" style="color: white; font-size: 32px;"></i>
+                            </div>
+                        </div>
+                        <div class="gallery-info" style="padding: 12px;">
+                            <strong>${escapeHtml(f.nasabah)}</strong>
+                            <div class="gallery-meta" style="font-size: 12px; color: #666; margin-top: 4px;">
+                                <span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(f.lokasi)}</span>
+                                <span style="margin-left: 8px;"><i class="fas fa-calendar"></i> ${f.tanggal}</span>
+                            </div>
+                            <div style="font-size: 12px; color: #888; margin-top: 4px;"><i class="fas fa-user-check"></i> ${escapeHtml(f.petugas)}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+            
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                item.addEventListener('mouseenter', () => {
+                    const overlay = item.querySelector('.gallery-overlay');
+                    if (overlay) overlay.style.opacity = '1';
+                });
+                item.addEventListener('mouseleave', () => {
+                    const overlay = item.querySelector('.gallery-overlay');
+                    if (overlay) overlay.style.opacity = '0';
+                });
+            });
+        }
+
+        function previewFoto(idx) {
+            const f = fotoSurveyData[idx];
+            if (!f) return;
+            
+            const content = document.getElementById('preview-content');
+            if (content) {
+                content.innerHTML = `
+                    <div style="text-align: center;">
+                        <img src="${f.url}" style="max-width: 100%; max-height: 400px; border-radius: 12px; margin-bottom: 16px;">
+                        <div style="text-align: left; background: #f8fafc; padding: 16px; border-radius: 12px;">
+                            <p><strong><i class="fas fa-user"></i> Nasabah:</strong> ${escapeHtml(f.nasabah)}</p>
+                            <p><strong><i class="fas fa-map-marker-alt"></i> Lokasi:</strong> ${escapeHtml(f.lokasi)}</p>
+                            <p><strong><i class="fas fa-calendar"></i> Tanggal:</strong> ${f.tanggal}</p>
+                            <p><strong><i class="fas fa-user-tie"></i> Petugas:</strong> ${escapeHtml(f.petugas)}</p>
+                        </div>
+                        <button class="btn-delete" onclick="deleteSurveyFoto(${f.id})" style="margin-top: 16px; background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer;">
+                            <i class="fas fa-trash"></i> Hapus Foto
+                        </button>
+                    </div>
+                `;
+            }
+            document.getElementById('modal-preview').style.display = 'flex';
+        }
+
+        async function deleteSurveyFoto(id) {
+            if (!confirm('Hapus foto ini? Data tidak dapat dikembalikan!')) return;
+            try {
+                const response = await fetch(`/api/survey-foto/${id}/`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('✅ Foto berhasil dihapus');
+                    invalidateCache('surveys');
+                    await loadSurveysFromDB(true);
+                    document.getElementById('modal-preview').style.display = 'none';
+                } else {
+                    showToast('❌ Gagal menghapus foto: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting photo:', error);
+                showToast('❌ Gagal menghapus foto', 'error');
+            }
+        }
+
+        // ======================== CHARTS ========================
+        async function initPieChart(forceRefresh = false) {
+            const canvas = document.getElementById('kreditRumahPieChart');
+            if (!canvas) return;
+            
+            // Hapus cache untuk force refresh
+            if (forceRefresh) {
+                dataCache.pie = { data: null, lastFetch: 0, ttl: 60000 };
+            }
+            
+            return getCachedData('pie', async () => {
+                try {
+                    const response = await fetch('/api/kredit-per-tahun/');
+                    const result = await response.json();
+                    
+                    console.log('Pie Chart Data:', result); // Debug
+                    
+                    if (result.success && result.data) {
+                        const data = result.data;
+                        document.getElementById('total-kredit-rumah').innerText = data.total;
+                        document.getElementById('rata-rata-kredit').innerHTML = data.rata_rata + ' kredit/th';
+                        document.getElementById('tahun-tertinggi').innerHTML = data.tahun_tertinggi + ' (' + data.nilai_tertinggi + ')';
+                        document.getElementById('tren-kredit').innerHTML = data.tren;
+                        
+                        if (pieChart) pieChart.destroy();
+                        pieChart = new Chart(canvas.getContext('2d'), {
+                            type: 'pie',
+                            data: {
+                                labels: data.labels,
+                                datasets: [{ 
+                                    data: data.values, 
+                                    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec489a']
+                                }]
+                            },
+                            options: { 
+                                responsive: true, 
+                                maintainAspectRatio: true, 
+                                plugins: { 
+                                    legend: { position: 'bottom' },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(context) {
+                                                const label = context.label || '';
+                                                const value = context.raw || 0;
+                                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                                return `${label}: ${value} kredit (${percentage}%)`;
+                                            }
+                                        }
+                                    }
+                                } 
+                            }
+                        });
+                        return data;
+                    } else {
+                        throw new Error('No data');
+                    }
+                } catch (error) {
+                    console.error('Pie chart error:', error);
+                    // Fallback data
+                    const fallbackData = { labels: ['2021', '2022', '2023', '2024', '2025', '2026'], values: [0, 0, 0, 0, 0, 0] };
+                    document.getElementById('total-kredit-rumah').innerText = 0;
+                    document.getElementById('rata-rata-kredit').innerHTML = '0 kredit/th';
+                    document.getElementById('tahun-tertinggi').innerHTML = '- (0)';
+                    document.getElementById('tren-kredit').innerHTML = '0%';
+                    
+                    if (pieChart) pieChart.destroy();
+                    pieChart = new Chart(canvas.getContext('2d'), {
+                        type: 'pie',
+                        data: {
+                            labels: fallbackData.labels,
+                            datasets: [{ data: fallbackData.values, backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec489a'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } }
+                    });
+                    return fallbackData;
+                }
+            }, forceRefresh);
+        }
+
+        async function loadChart(periode = 'month', forceRefresh = false) {
+            currentPeriode = periode;
+            const canvas = document.getElementById('statistikChart');
+            if (!canvas) return;
+            
+            return getCachedData('chart', async () => {
+                try {
+                    const response = await fetch(`/api/statistik-lelang/?periode=${periode}`);
+                    const result = await response.json();
+                    
+                    let labels, nilaiLelang, jumlahLelang;
+                    
+                    if (result.success && result.data) {
+                        labels = result.data.labels;
+                        nilaiLelang = result.data.nilai_lelang;
+                        jumlahLelang = result.data.jumlah_lelang;
+                    } else {
+                        if (periode === 'month') {
+                            labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+                            nilaiLelang = [0, 0, 0, 0, 0, 0];
+                            jumlahLelang = [0, 0, 0, 0, 0, 0];
+                        } else {
+                            labels = ['2021', '2022', '2023', '2024', '2025'];
+                            nilaiLelang = [0, 0, 0, 0, 0];
+                            jumlahLelang = [0, 0, 0, 0, 0];
+                        }
+                    }
+                    
+                    if (statistikChart) statistikChart.destroy();
+                    
+                    statistikChart = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                { label: 'Nilai Lelang (Juta Rp)', data: nilaiLelang, backgroundColor: '#f37021', yAxisID: 'y' },
+                                { label: 'Jumlah Lelang', data: jumlahLelang, backgroundColor: '#ff9a5a', yAxisID: 'y1' }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            scales: {
+                                y: { beginAtZero: true, title: { display: true, text: 'Nilai (Juta Rp)' } },
+                                y1: { position: 'right', beginAtZero: true, title: { text: 'Jumlah Lelang' } }
+                            }
+                        }
+                    });
+                    return { labels, nilaiLelang, jumlahLelang };
+                } catch (error) {
+                    console.error('Chart error:', error);
+                    if (statistikChart) statistikChart.destroy();
+                    statistikChart = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: periode === 'month' ? ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'] : ['2021', '2022', '2023', '2024', '2025'],
+                            datasets: [
+                                { label: 'Nilai Lelang (Juta Rp)', data: [0, 0, 0, 0, 0, 0], backgroundColor: '#f37021', yAxisID: 'y' },
+                                { label: 'Jumlah Lelang', data: [0, 0, 0, 0, 0, 0], backgroundColor: '#ff9a5a', yAxisID: 'y1' }
+                            ]
+                        },
+                        options: { responsive: true, scales: { y: { beginAtZero: true }, y1: { position: 'right', beginAtZero: true } } }
+                    });
+                    return null;
+                }
+            }, forceRefresh);
+        }
+
+        // ======================== EXPORT ARCHIVE TO PDF ========================
+        async function exportArchiveToPDF() {
+            try {
+                showToast('📥 Mengambil data dari database...', 'warning');
+                
+                const response = await fetch('/api/archive-mapping/');
+                const archives = await response.json();
+                
+                if (!archives || archives.length === 0) {
+                    showToast('❌ Tidak ada data arsip!', 'error');
+                    return;
+                }
+                
+                showToast(`📄 Membuat PDF (${archives.length} data)...`, 'warning');
+                
+                const container = document.createElement('div');
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('id-ID');
+                
+                let tableRows = '';
+                archives.forEach(a => {
+                    tableRows += `
+                        <tr>
+                            <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(a.kode_arsip)}</td>
+                            <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(a.dokumen)}</td>
+                            <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(a.id_nasabah)}</td>
+                            <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(a.nama_nasabah)}</td>
+                            <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(a.rak)}</td>
+                            <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(a.box)}</td>
+                        </tr>
+                    `;
+                });
+                
+                container.innerHTML = `
+                    <div style="padding:20px; font-family:Arial;">
+                        <h2 style="text-align:center; color:#1e3a5f;">Laporan Archive Mapping</h2>
+                        <p style="text-align:center;">Tanggal: ${dateStr}</p>
+                        <table style="width:100%; border-collapse:collapse;">
+                            <thead>
+                                <tr style="background:#f37021; color:white;">
+                                    <th style="padding:8px;">Kode</th><th style="padding:8px;">Dokumen</th>
+                                    <th style="padding:8px;">ID Nasabah</th><th style="padding:8px;">Nasabah</th>
+                                    <th style="padding:8px;">Rak</th><th style="padding:8px;">Box</th>
+                                 </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                        <p style="text-align:center; margin-top:20px;">© ${now.getFullYear()} - Sistem Admin Bank</p>
+                    </div>
+                `;
+                
+                container.style.position = 'fixed';
+                container.style.top = '-9999px';
+                document.body.appendChild(container);
+                
+                const canvas = await html2canvas(container, { scale: 2 });
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('landscape', 'mm', 'a4');
+                const imgWidth = 280;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                pdf.save(`archive_mapping_${now.toISOString().split('T')[0]}.pdf`);
+                
+                document.body.removeChild(container);
+                showToast('✅ PDF berhasil diunduh!', 'success');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('❌ Gagal: ' + error.message, 'error');
+            }
+        }
+
+        // ======================== SIDEBAR & NAVIGATION ========================
+        const sidebarEl = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('btn-toggle');
+        if(toggleBtn) {
+            toggleBtn.onclick = function(e) {
+                e.stopPropagation();
+                sidebarEl.classList.toggle('collapsed');
+                const icon = toggleBtn.querySelector('i');
+                if(sidebarEl.classList.contains('collapsed')) { 
+                    icon.classList.remove('fa-chevron-left'); 
+                    icon.classList.add('fa-chevron-right'); 
+                } else { 
+                    icon.classList.remove('fa-chevron-right'); 
+                    icon.classList.add('fa-chevron-left'); 
+                }
+            };
+        }
+
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const overlay = document.getElementById('mobile-overlay');
+        function openMobile() { 
+            sidebarEl.classList.add('mobile-open'); 
+            sidebarEl.classList.remove('collapsed'); 
+            overlay.classList.add('active'); 
+            document.body.style.overflow = 'hidden'; 
+            if(toggleBtn) { 
+                const icon = toggleBtn.querySelector('i'); 
+                icon.classList.remove('fa-chevron-right'); 
+                icon.classList.add('fa-chevron-left'); 
+            } 
+        }
+        function closeMobile() { 
+            sidebarEl.classList.remove('mobile-open'); 
+            overlay.classList.remove('active'); 
+            document.body.style.overflow = ''; 
+        }
+        if(mobileBtn) mobileBtn.onclick = (e) => { e.stopPropagation(); openMobile(); };
+        if(overlay) overlay.onclick = closeMobile;
+
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.onclick = function(e) {
+                if(window.innerWidth <= 768) setTimeout(closeMobile, 150);
+                if(!item.classList.contains('logout')) {
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+                    const targetEl = document.getElementById(item.dataset.target + '-content');
+                    if(targetEl) {
+                        targetEl.classList.add('active');
+                        if(item.dataset.target === 'survey') loadGallery();
+                        if(item.dataset.target === 'missing-document') loadMissingDataFromDB(true);
+                        if(item.dataset.target === 'dashboard') setTimeout(() => initPieChart(true), 100);
+                    }
+                }
+            };
+        });
+
+        document.getElementById('logout-btn').onclick = () => window.location.href = "/nasabah/dashboard/";
+        document.querySelectorAll('.modal-close, .btn-cancel').forEach(btn => { 
+            btn.onclick = () => btn.closest('.modal').style.display = 'none'; 
+        });
+        window.onclick = function(e) { 
+            if(e.target.classList.contains('modal')) e.target.style.display = 'none'; 
+            if(e.target.classList.contains('mobile-overlay')) closeMobile(); 
+        };
+        window.addEventListener('resize', () => { 
+            if(window.innerWidth > 768) closeMobile(); 
+        });
+
+        // Event Listeners
+        document.getElementById('btn-input-task').onclick = openAddTaskModal;
+        document.getElementById('btn-simpan-task').onclick = saveTask;
+        document.getElementById('btn-tambah-asset').onclick = () => { resetAssetForm(); document.getElementById('modal-asset').style.display = 'flex'; };
+        document.getElementById('btn-simpan-asset').onclick = function() { 
+            if (editingAssetId) { 
+                editingAssetId = null; 
+            } else { 
+                addAssetFromModal(); 
+            } 
+        };
+        document.getElementById('btn-tambah-survey').onclick = () => { resetUploadForm(); document.getElementById('modal-upload-foto').style.display = 'flex'; };
+        document.getElementById('btn-simpan-foto').onclick = () => uploadFoto();
+        document.getElementById('refresh-gallery').onclick = () => { loadSurveysFromDB(true); showToast('🔄 Galeri diperbarui'); };
+        document.getElementById('search-foto').addEventListener('keyup', () => loadGallery());
+        document.getElementById('btn-confirm-update-dokumen').onclick = saveUpdateWithCatatan;
+        document.getElementById('btn-filter-2026').onclick = () => renderYearly2026();
+        document.getElementById('search-nasabah-2026').addEventListener('keyup', () => renderYearly2026());
+        
+        const monthBtn = document.getElementById('chart-month');
+        const yearBtn = document.getElementById('chart-year');
+        if (monthBtn) {
+            monthBtn.onclick = function() { 
+                loadChart('month', true); 
+                document.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active')); 
+                this.classList.add('active'); 
+            };
+        }
+        if (yearBtn) {
+            yearBtn.onclick = function() { 
+                loadChart('year', true); 
+                document.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active')); 
+                this.classList.add('active'); 
+            };
+        }
+        
+        const exportBtn = document.getElementById('btn-export-pdf');
+        if (exportBtn) {
+            exportBtn.onclick = () => exportArchiveToPDF();
+        }
+        
+        document.getElementById('btn-input-archive').onclick = openAddArchiveModal;
+        document.getElementById('btn-simpan-archive').onclick = saveArchive;
+
+        function setCurrentDate() {
+            const elem = document.getElementById('current-date');
+            if (elem) elem.innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        // Expose functions to global scope
+        window.previewFoto = previewFoto;
+        window.deleteSurveyFoto = deleteSurveyFoto;
+        window.openUpdateWithCatatan = openUpdateWithCatatan;
+        window.showCatatanDetail = showCatatanDetail;
+        window.toggleBayar2026 = toggleBayar2026;
+        window.showToast = showToast;
+        window.editAsset = editAsset;
+        window.deleteAsset = deleteAsset;
+        window.editArchive = editArchive;
+        window.deleteArchive = deleteArchive;
+        window.editTask = editTask;
+        window.deleteTask = deleteTask;
+        window.goToMissingDocument = goToMissingDocument;
+        window.confirmDeleteNasabah = confirmDeleteNasabah;
+        window.deleteNasabahFromDB = deleteNasabahFromDB;
+        window.showAssetToDashboard = showAssetToDashboard;
+        window.closeShowAssetModal = closeShowAssetModal;
+        window.openNasabahDashboardWithAsset = openNasabahDashboardWithAsset;
+        window.publishAsset = publishAsset;
+        window.hideAsset = hideAsset;
+
+        // ======================== INITIALIZATION ========================
+        async function initializeAll() {
+            setCurrentDate();
+            setupUpload();
+            
+            showToast('⏳ Memuat data dashboard...', 'warning');
+            
+            const startTime = performance.now();
+            
+            await Promise.all([
+                loadAssetsFromDB(false),
+                loadTasksFromDB(false),  
+                loadArchivesFromDB(false),
+                loadSurveysFromDB(false),
+                loadMissingDataFromDB(false)
+            ]);
+            
+            await Promise.all([
+                loadChart('month', false),
+                initPieChart(false)
+            ]);
+            
+            const endTime = performance.now();
+            console.log(`✅ Initialization completed in ${(endTime - startTime).toFixed(0)}ms`);
+            
+            const refreshBtn = document.getElementById('btn-refresh-data');
+            if (refreshBtn) {
+                refreshBtn.onclick = async () => {
+                    showToast('🔄 Merefresh data...', 'warning');
+                    await loadMissingDataFromDB(true);
+                    showToast('✅ Data diperbarui!', 'success');
+                };
+            }
+            
+            showToast('✅ Dashboard siap!');
+        }
+
+        initializeAll();
+        
+    </script>
+</body>
+</html>

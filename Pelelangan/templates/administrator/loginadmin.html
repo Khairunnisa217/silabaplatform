@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SILABA.com</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/administrator.css' %}">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="logo-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+            </div>
+            <!-- Welcome -->
+            <div class="welcome-text">
+                <h3>WELCOME!</h3>
+                <p>Silakan login untuk melanjutkan</p>
+            </div>
+
+            <!-- Form -->
+            <form method="POST" action="{% url 'loginadmin' %}" id="loginForm">
+                {% csrf_token %}
+                
+                <div class="input-group">
+                    <input type="text" name="username" id="username" placeholder="Username" required autocomplete="off">
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" name="password" id="password" placeholder="Password" required>
+                </div>
+                
+                <button type="submit" class="login-btn">Log In</button>
+            </form>
+
+            <!-- Links -->
+            <div class="links">
+                <a href="#">Lupa Password?</a>
+                <span>•</span>
+                <a href="#">Bantuan</a>
+            </div>
+
+            <!-- Security -->
+            <div class="security">
+                <i class="fas fa-lock"></i>
+                <span>Login Anda aman & terenkripsi</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const btn = document.querySelector('.login-btn');
+
+        form.addEventListener('submit', function(e) {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username.trim() || !password.trim()) {
+                e.preventDefault();
+                alert('Mohon isi username dan password');
+                return;
+            }
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Proses...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>
